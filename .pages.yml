@@ -202,11 +202,12 @@ content:
             - mov
             - m4v
         - name: video_url
-          label: YouTube / Vimeo / direct video URL
+          label: YouTube / Vimeo / Wistia embed or direct video URL
           type: string
         - name: embed_url
-          label: Custom video embed URL
-          type: string
+          label: 'Embed URL or <iframe> code'
+          type: text
+          description: 'Dán URL embed hoặc dán nguyên thẻ <iframe>...</iframe> (Wistia, YouTube, Vimeo...).'
         - name: poster_image
           label: Video poster image (optional)
           type: image
@@ -311,8 +312,9 @@ content:
           label: Embed title
           type: string
         - name: embed_url
-          label: Embed URL
-          type: string
+          label: 'Embed URL or <iframe> code'
+          type: text
+          description: 'Dán URL embed hoặc dán nguyên thẻ <iframe>...</iframe> (Wistia, YouTube, Vimeo...).'
         - name: width
           label: Content width (%)
           type: select
@@ -404,9 +406,9 @@ content:
     - *id008
     - *id009
     - name: embed_url
-      label: Embed URL
-      type: string
-      description: URL iframe/embed dành cho type Nhúng Iframe. Nếu để trống, hệ thống thử dùng link_url.
+      label: 'Embed URL or <iframe> code'
+      type: text
+      description: 'Dán URL embed hoặc dán nguyên thẻ <iframe>...</iframe> (Wistia, YouTube, Vimeo...). Nếu để trống, hệ thống thử dùng link_url.'
 - name: website
   label: Website
   type: group

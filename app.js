@@ -12,6 +12,30 @@ const DATA_FILES = {
 const THUMB_WIDTH = 808;
 const THUMB_HEIGHT = 632;
 
+const DEFAULT_IFRAME_ALLOW =
+  'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+
+const IFRAME_ALLOW_LIST = new Set([
+  'accelerometer',
+  'autoplay',
+  'clipboard-write',
+  'encrypted-media',
+  'fullscreen',
+  'gyroscope',
+  'picture-in-picture',
+  'web-share'
+]);
+
+const IFRAME_SANDBOX_LIST = new Set([
+  'allow-forms',
+  'allow-pointer-lock',
+  'allow-popups',
+  'allow-popups-to-escape-sandbox',
+  'allow-presentation',
+  'allow-same-origin',
+  'allow-scripts'
+]);
+
 let titleData = {};
 let brandData = {};
 let infoData = {};
@@ -97,6 +121,49 @@ function vimeo(v) {
   }
 }
 
+function decodeBasicEntities(v = '') {
+  return String(v)
+    .replace(/&amp;/gi, '&')
+    .replace(/&#0*38;/g, '&')
+    .replace(/&#x0*26;/gi, '&');
+}
+
+function parsePxNumber(v) {
+  const s = String(v || '').trim();
+  if (!s || s.includes('%')) return 0;
+  const m = s.match(/^(\d+(?:\.\d+)?)(?:px)?$/i);
+  return m ? Number(m[1]) : 0;
+}
+
+function isVideoEmbedHost(url) {
+  try {
+    const host = new URL(url).hostname.replace(/^www\./, '').toLowerCase();
+    return (
+      host.includes('wistia.net') ||
+      host.includes('wistia.com') ||
+      host.includes('youtube.com') ||
+      host.includes('youtube-nocookie.com') ||
+      host.includes('youtu.be') ||
+      host.includes('vimeo.com')
+    );
+  } catch {
+    return false;
+  }
+}
+
+function wistia(v) {
+  try {
+    const u = new URL(v);
+    const h = u.hostname.replace(/^www\./, '').toLowerCase();
+    if (/(^|\.)wistia\.(net|com)$/i.test(h) && /\/embed\/iframe\/[a-z0-9]+/i.test(u.pathname)) {
+      return u.href;
+    }
+    return '';
+  } catch {
+    return '';
+  }
+}
+
 function isDirectVideo(v) {
   return /\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(String(v || ''));
 }
@@ -128,10 +195,14 @@ function projectExternalUrl(p) {
 
 function platformLabel(p) {
   if (p.platform_label || p.platform) return p.platform_label || p.platform;
-  const candidate = p.link_url || p.behance_url || p.embed_url || p.behance_embed_url || '';
+  const candidate =
+    safeUrl(p.link_url || p.behance_url || '') ||
+    parseEmbedInput(p.embed_url || p.behance_embed_url || '')?.src ||
+    '';
   try {
     const host = new URL(candidate).hostname.replace(/^www\./, '').toLowerCase();
     if (host.includes('behance.net')) return 'Behance';
+    if (host.includes('wistia.net') || host.includes('wistia.com')) return 'Wistia';
     if (host.includes('youtube.com') || host.includes('youtu.be')) return 'YouTube';
     if (host.includes('vimeo.com')) return 'Vimeo';
     if (host.includes('artstation.com')) return 'ArtStation';
@@ -254,8 +325,7 @@ function renderFilters() {
 }
 
 function remoteProjectThumbnail(p) {
-  const raw = p.link_url || p.embed_url || p.url || '';
-  const url = safeUrl(raw);
+  const url = safeUrl(p.link_url || p.url || '') || parseEmbedInput(p.embed_url || '')?.src || '';
   if (!url) return '';
   try {
     const u = new URL(url);
@@ -295,6 +365,16 @@ function createProjectCard(p) {
     im.width = THUMB_WIDTH;
     im.height = THUMB_HEIGHT;
     im.loading = 'lazy';
+    im.onerror = () => {
+      im.remove();
+      thumb.classList.add('thumb-placeholder');
+      if (!thumb.querySelector('.thumb-placeholder-text')) {
+        const label = document.createElement('span');
+        label.className = 'thumb-placeholder-text';
+        label.textContent = 'Project thumbnail';
+        thumb.append(label);
+      }
+    };
     thumb.append(im);
   } else {
     thumb.className += ' thumb-placeholder';
@@ -363,13 +443,87 @@ function applySectionLayout(section, block, defaultWidth = 100) {
 }
 
 function videoEmbedUrl(value) {
-  return yt(value) || vimeo(value) || '';
+  return yt(value) || vimeo(value) || wistia(value) || '';
+}
+
+function parseEmbedInput(value) {
+  const raw = String(value || '').trim();
+  if (!raw) return null;
+
+  if (/<iframe\b/i.test(raw)) {
+    const doc = new DOMParser().parseFromString(raw, 'text/html');
+    const el = doc.querySelector('iframe');
+    if (!el) return null;
+
+    // DOMParser decodes HTML entities (such as &amp;) inside attributes automatically.
+    let rawSrc = (el.getAttribute('src') || '').trim();
+    if (rawSrc.startsWith('//')) rawSrc = `https:${rawSrc}`;
+    const validated = safeUrl(rawSrc);
+    if (!validated) return null;
+
+    const src = videoEmbedUrl(validated) || validated;
+    const allowSet = new Set(DEFAULT_IFRAME_ALLOW.split(';').map(s => s.trim()));
+    (el.getAttribute('allow') || '').split(';').forEach(part => {
+      const token = part.trim().split(/\s+/)[0]?.toLowerCase();
+      if (token && IFRAME_ALLOW_LIST.has(token)) allowSet.add(token);
+    });
+
+    const sandbox = (el.getAttribute('sandbox') || '')
+      .split(/\s+/)
+      .map(s => s.trim().toLowerCase())
+      .filter(s => IFRAME_SANDBOX_LIST.has(s))
+      .join(' ');
+
+    const rawScrolling = (el.getAttribute('scrolling') || '').trim().toLowerCase();
+    const scrolling = ['no', 'yes', 'auto'].includes(rawScrolling) ? rawScrolling : '';
+
+    const w = parsePxNumber(el.getAttribute('width'));
+    const h = parsePxNumber(el.getAttribute('height'));
+    const aspectRatio = w > 0 && h > 0 ? `${w} / ${h}` : '';
+
+    return {
+      src,
+      title: (el.getAttribute('title') || '').trim(),
+      allow: [...allowSet].join('; '),
+      sandbox,
+      scrolling,
+      aspectRatio,
+      isVideo: isVideoEmbedHost(src)
+    };
+  }
+
+  let clean = decodeBasicEntities(raw);
+  if (clean.startsWith('//')) clean = `https:${clean}`;
+  const validated = safeUrl(clean);
+  if (!validated) return null;
+
+  const src = videoEmbedUrl(validated) || validated;
+  return {
+    src,
+    title: '',
+    allow: DEFAULT_IFRAME_ALLOW,
+    sandbox: '',
+    scrolling: '',
+    aspectRatio: '',
+    isVideo: isVideoEmbedHost(src)
+  };
 }
 
 function normalizedEmbedUrl(value) {
-  const url = safeUrl(value || '');
-  if (!url) return '';
-  return videoEmbedUrl(url) || url;
+  return parseEmbedInput(value)?.src || '';
+}
+
+function createSafeIframe(config, fallbackTitle = 'Embedded content') {
+  const frame = document.createElement('iframe');
+  frame.src = config.src;
+  frame.title = config.title || fallbackTitle;
+  frame.loading = 'lazy';
+  frame.allow = config.allow || DEFAULT_IFRAME_ALLOW;
+  frame.allowFullscreen = true;
+  frame.referrerPolicy = 'strict-origin-when-cross-origin';
+  if (config.scrolling) frame.setAttribute('scrolling', config.scrolling);
+  if (config.sandbox) frame.setAttribute('sandbox', config.sandbox);
+  return frame;
 }
 
 function renderVideoBlock(inner, block) {
@@ -389,15 +543,11 @@ function renderVideoBlock(inner, block) {
     inner.append(video);
     return true;
   }
-  const embedSrc = safeUrl(block.embed_url || '') || videoEmbedUrl(url);
-  if (!embedSrc) return false;
-  const frame = document.createElement('iframe');
-  frame.src = embedSrc;
-  frame.title = block.heading || 'Project video';
-  frame.loading = 'lazy';
-  frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-  frame.allowFullscreen = true;
+  const embedConfig = parseEmbedInput(block.embed_url || '') || parseEmbedInput(videoEmbedUrl(url));
+  if (!embedConfig) return false;
+  const frame = createSafeIframe(embedConfig, block.heading || 'Project video');
   inner.className += ' case-section-video';
+  if (embedConfig.aspectRatio) inner.style.aspectRatio = embedConfig.aspectRatio;
   inner.append(frame);
   return true;
 }
@@ -445,15 +595,11 @@ function renderSections(sections = []) {
     } else if (type === 'video') {
       if (!renderVideoBlock(inner, block)) return;
     } else if (type === 'embed') {
-      const src = normalizedEmbedUrl(block.embed_url || '');
-      if (!src) return;
-      const frame = document.createElement('iframe');
-      frame.src = src;
-      frame.title = block.embed_title || 'Embedded project';
-      frame.loading = 'lazy';
-      frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-      frame.allowFullscreen = true;
+      const embedConfig = parseEmbedInput(block.embed_url || '');
+      if (!embedConfig) return;
+      const frame = createSafeIframe(embedConfig, block.embed_title || 'Embedded project');
       inner.className += ' case-section-embed';
+      if (embedConfig.aspectRatio) inner.style.aspectRatio = embedConfig.aspectRatio;
       inner.append(frame);
     } else if (type === 'spacer') {
       section.style.height = `${numberInRange(block.height, 10, 1200, 80)}px`;
@@ -481,7 +627,7 @@ function renderVideos(videos = []) {
   const root = $('postVideos');
   root.replaceChildren();
   videos.forEach(v => {
-    const src = yt(v) || vimeo(v);
+    const src = videoEmbedUrl(v);
     if (!src) return;
     const wrap = document.createElement('div');
     wrap.className = 'video';
@@ -528,23 +674,25 @@ function renderMusic(project) {
 function renderExternalEmbed(project) {
   const root = $('behanceArea');
   root.replaceChildren();
-  const embed = normalizedEmbedUrl(project.embed_url || project.link_url || project.behance_embed_url || '') ||
-    videoEmbedUrl(project.link_url || project.behance_url || '');
+  const embedConfig =
+    parseEmbedInput(project.embed_url || project.behance_embed_url || '') ||
+    parseEmbedInput(videoEmbedUrl(project.link_url || project.behance_url || '')) ||
+    parseEmbedInput(project.link_url || '');
   const target = projectExternalUrl(project);
 
-  if (embed) {
+  if (embedConfig) {
     root.className = 'external-embed-area';
     const heading = document.createElement('div');
     heading.className = 'external-embed-heading';
     heading.textContent = `Embedded from ${platformLabel(project)}`;
     const frameWrap = document.createElement('div');
     frameWrap.className = 'external-embed-frame';
-    const frame = document.createElement('iframe');
-    frame.src = embed;
-    frame.title = `${project.title || 'Project'} — ${platformLabel(project)}`;
-    frame.loading = 'lazy';
-    frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-    frame.allowFullscreen = true;
+    if (embedConfig.aspectRatio || embedConfig.isVideo) {
+      frameWrap.classList.add('is-ratio');
+      if (embedConfig.aspectRatio) frameWrap.style.aspectRatio = embedConfig.aspectRatio;
+    }
+    if (embedConfig.isVideo) frameWrap.classList.add('is-video');
+    const frame = createSafeIframe(embedConfig, `${project.title || 'Project'} — ${platformLabel(project)}`);
     frameWrap.append(frame);
     root.append(heading, frameWrap);
   } else {
@@ -571,12 +719,31 @@ function renderExternalEmbed(project) {
 }
 
 function stopProjectMedia() {
-  const audio = $('postMusic')?.querySelector('audio');
+  const musicRoot = $('postMusic');
+  const audio = musicRoot?.querySelector('audio');
   if (audio) {
     audio.pause();
+    audio.querySelectorAll('source').forEach(s => s.removeAttribute('src'));
     audio.removeAttribute('src');
     audio.load();
   }
+  if (musicRoot) {
+    musicRoot.replaceChildren();
+    musicRoot.hidden = true;
+  }
+  document.querySelectorAll('#caseStudySections video').forEach(video => {
+    video.pause();
+    video.querySelectorAll('source').forEach(s => s.removeAttribute('src'));
+    video.removeAttribute('src');
+    video.load();
+  });
+  ['caseStudySections', 'postVideos', 'behanceArea'].forEach(id => {
+    const el = $(id);
+    if (el) {
+      el.replaceChildren();
+      el.hidden = true;
+    }
+  });
 }
 
 function openProject(slug) {
