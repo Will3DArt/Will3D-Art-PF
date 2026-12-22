@@ -357,7 +357,10 @@ function createProjectCard(p) {
 
   const thumb = document.createElement('div');
   thumb.className = 'thumb';
-  const src = asset(p.thumbnail) || (kind === 'url' || kind === 'iframe' ? remoteProjectThumbnail(p) : '');
+  // The portfolio grid is always a static preview. Embedded content is created
+  // only by openProject()/renderExternalEmbed() on the selected project's page.
+  const uploadedThumbnail = asset(p.thumbnail);
+  const src = uploadedThumbnail || (kind === 'url' || kind === 'iframe' ? remoteProjectThumbnail(p) : '');
   if (src) {
     const im = document.createElement('img');
     im.src = src;
@@ -447,8 +450,14 @@ function videoEmbedUrl(value) {
 }
 
 function parseEmbedInput(value) {
-  const raw = String(value || '').trim();
+  let raw = String(value || '').trim();
   if (!raw) return null;
+
+  // Accept URLs copied from Markdown-rendered notes: [URL](URL), <URL>, or plain URL.
+  // Prefer the destination URL in Markdown syntax, never the display label.
+  const markdownLink = raw.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/i);
+  if (markdownLink) raw = markdownLink[2];
+  else if (/^<https?:\/\//i.test(raw) && />$/.test(raw)) raw = raw.slice(1, -1);
 
   if (/<iframe\b/i.test(raw)) {
     const doc = new DOMParser().parseFromString(raw, 'text/html');
@@ -457,6 +466,8 @@ function parseEmbedInput(value) {
 
     // DOMParser decodes HTML entities (such as &amp;) inside attributes automatically.
     let rawSrc = (el.getAttribute('src') || '').trim();
+    const srcMarkdown = rawSrc.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/i);
+    if (srcMarkdown) rawSrc = srcMarkdown[2];
     if (rawSrc.startsWith('//')) rawSrc = `https:${rawSrc}`;
     const validated = safeUrl(rawSrc);
     if (!validated) return null;
