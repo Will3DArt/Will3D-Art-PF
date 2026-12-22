@@ -6,12 +6,12 @@
     "thumbnail": "/assets/projects/gemini-generated-image-b987ddd3219b528f.png",
     "published": true,
     "sort_order": 100,
-    "show_thumbnail_as_cover": false,
+    "show_thumbnail_as_cover": true,
     "music_autoplay": false,
     "music_loop": false,
     "sections": [
       {
-        "embed_url": "<div style=\"position: relative; width: 100%; max-width: 560px; aspect-ratio: 16 / 9;\">   <iframe     src=\"https://fast.wistia.net/embed/iframe/ujwkr5r6no?seo=false&videoFoam=false\"     title=\"Wistia video\"     allow=\"autoplay; fullscreen; picture-in-picture\"     allowfullscreen     style=\"position: absolute; inset: 0; width: 100%; height: 100%; border: 0;\">   </iframe> </div>",
+        "embed_url": "https://fast.wistia.net/embed/iframe/jasibbt2g0",
         "width": "100",
         "alignment": "center",
         "type": "embed"
