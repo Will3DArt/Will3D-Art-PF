@@ -1,1 +1,12 @@
-[]
+[
+  {
+    "slug": "thetan-world",
+    "title": "Thetan World (2022)",
+    "category": "Chatacter 3D Modeling",
+    "platform": "Behance",
+    "description": "Softwares using: Maya, Unity3D, 3DCoat, Photoshop",
+    "published": true,
+    "sort_order": 100,
+    "embed_url": "<iframe src=\"https://www.behance.net/embed/project/209888019?ilo0=1\" height=\"632\" width=\"808\" allowfullscreen lazyload frameborder=\"0\" allow=\"clipboard-write\" refererPolicy=\"strict-origin-when-cross-origin\"></iframe>"
+  }
+]
