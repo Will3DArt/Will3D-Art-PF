@@ -98,8 +98,19 @@ function md(s) {
 function yt(v) {
   try {
     const u = new URL(v);
-    const h = u.hostname.replace(/^www\./, '');
-    let id = h === 'youtu.be' ? u.pathname.split('/')[1] : u.searchParams.get('v');
+    const h = u.hostname.replace(/^www\./, '').toLowerCase();
+
+    // Only parse YouTube hosts. Wistia URLs also use the path /embed/iframe/ID;
+    // without this host check, "iframe" was incorrectly treated as a YouTube ID.
+    const isYouTubeHost =
+      h === 'youtu.be' ||
+      h === 'youtube.com' || h.endsWith('.youtube.com') ||
+      h === 'youtube-nocookie.com' || h.endsWith('.youtube-nocookie.com');
+    if (!isYouTubeHost) return '';
+
+    let id = h === 'youtu.be'
+      ? u.pathname.split('/').filter(Boolean)[0]
+      : u.searchParams.get('v');
     if (!id) {
       const a = u.pathname.split('/').filter(Boolean);
       if (['embed', 'shorts', 'live'].includes(a[0])) id = a[1];
