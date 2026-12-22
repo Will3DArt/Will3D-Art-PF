@@ -139,12 +139,12 @@ function isVideoEmbedHost(url) {
   try {
     const host = new URL(url).hostname.replace(/^www\./, '').toLowerCase();
     return (
-      host === 'wistia.net' || host.endsWith('.wistia.net') ||
-      host === 'wistia.com' || host.endsWith('.wistia.com') ||
-      host === 'youtube.com' || host.endsWith('.youtube.com') ||
-      host === 'youtube-nocookie.com' || host.endsWith('.youtube-nocookie.com') ||
-      host === 'youtu.be' ||
-      host === 'vimeo.com' || host.endsWith('.vimeo.com')
+      host.includes('wistia.net') ||
+      host.includes('wistia.com') ||
+      host.includes('youtube.com') ||
+      host.includes('youtube-nocookie.com') ||
+      host.includes('youtu.be') ||
+      host.includes('vimeo.com')
     );
   } catch {
     return false;
@@ -357,10 +357,7 @@ function createProjectCard(p) {
 
   const thumb = document.createElement('div');
   thumb.className = 'thumb';
-  // The portfolio grid is always a static preview. Embedded content is created
-  // only by openProject()/renderExternalEmbed() on the selected project's page.
-  const uploadedThumbnail = asset(p.thumbnail);
-  const src = uploadedThumbnail || (kind === 'url' || kind === 'iframe' ? remoteProjectThumbnail(p) : '');
+  const src = asset(p.thumbnail) || (kind === 'url' || kind === 'iframe' ? remoteProjectThumbnail(p) : '');
   if (src) {
     const im = document.createElement('img');
     im.src = src;
@@ -450,14 +447,8 @@ function videoEmbedUrl(value) {
 }
 
 function parseEmbedInput(value) {
-  let raw = String(value || '').trim();
+  const raw = String(value || '').trim();
   if (!raw) return null;
-
-  // Accept URLs copied from Markdown-rendered notes: [URL](URL), <URL>, or plain URL.
-  // Prefer the destination URL in Markdown syntax, never the display label.
-  const markdownLink = raw.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/i);
-  if (markdownLink) raw = markdownLink[2];
-  else if (/^<https?:\/\//i.test(raw) && />$/.test(raw)) raw = raw.slice(1, -1);
 
   if (/<iframe\b/i.test(raw)) {
     const doc = new DOMParser().parseFromString(raw, 'text/html');
@@ -466,8 +457,6 @@ function parseEmbedInput(value) {
 
     // DOMParser decodes HTML entities (such as &amp;) inside attributes automatically.
     let rawSrc = (el.getAttribute('src') || '').trim();
-    const srcMarkdown = rawSrc.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/i);
-    if (srcMarkdown) rawSrc = srcMarkdown[2];
     if (rawSrc.startsWith('//')) rawSrc = `https:${rawSrc}`;
     const validated = safeUrl(rawSrc);
     if (!validated) return null;
@@ -528,20 +517,21 @@ function createSafeIframe(config, fallbackTitle = 'Embedded content') {
   const frame = document.createElement('iframe');
   frame.src = config.src;
   frame.title = config.title || fallbackTitle;
-  // Project detail embeds should load immediately when the detail page opens.
-  // Lazy loading can leave third-party players looking like a black, inactive box.
+  // Project detail embeds must initialize as soon as their page is opened.
+  // Lazy loading can leave a just-opened embed as an empty/black rectangle.
   frame.loading = 'eager';
   frame.allow = config.allow || DEFAULT_IFRAME_ALLOW;
+  // Wistia/YouTube/Vimeo need their own origin, scripts and media APIs. A
+  // sandbox copied from a third-party snippet can silently prevent playback.
+  if (config.isVideo || isVideoEmbedHost(config.src)) {
+    frame.allow = `${frame.allow}; fullscreen; autoplay; encrypted-media; picture-in-picture`;
+  } else if (config.sandbox) {
+    // Preserve a supplied sandbox only for non-video embeds.
+    frame.setAttribute('sandbox', config.sandbox);
+  }
   frame.allowFullscreen = true;
   frame.referrerPolicy = 'strict-origin-when-cross-origin';
   if (config.scrolling) frame.setAttribute('scrolling', config.scrolling);
-  // Wistia/YouTube/Vimeo players need their normal cross-origin storage, scripts,
-  // and media APIs. The source iframe's sandbox restrictions can block player
-  // initialization and produce a black, non-playing rectangle. Only retain a
-  // supplied sandbox for non-video embeds.
-  if (config.sandbox && !config.isVideo && !isVideoEmbedHost(config.src)) {
-    frame.setAttribute('sandbox', config.sandbox);
-  }
   return frame;
 }
 
@@ -652,9 +642,7 @@ function renderVideos(videos = []) {
     wrap.className = 'video';
     const frame = document.createElement('iframe');
     frame.src = src;
-    // Project detail embeds should load immediately when the detail page opens.
-  // Lazy loading can leave third-party players looking like a black, inactive box.
-  frame.loading = 'eager';
+    frame.loading = 'lazy';
     frame.allowFullscreen = true;
     frame.allow = 'autoplay; encrypted-media; picture-in-picture';
     wrap.append(frame);
