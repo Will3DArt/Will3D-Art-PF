@@ -4,7 +4,10 @@ const DATA_FILES = {
   title: 'data/title.json',
   brand: 'data/brand.json',
   info: 'data/info.json',
-  portfolio: 'data/portfolio.json'
+  caseStudies: 'data/case_studies.json',
+  urlItems: 'data/url_items.json',
+  iframeItems: 'data/iframe_items.json',
+  legacyPortfolio: 'data/portfolio.json'
 };
 const THUMB_WIDTH = 808;
 const THUMB_HEIGHT = 632;
@@ -665,10 +668,13 @@ async function boot() {
     getJson(DATA_FILES.title),
     getJson(DATA_FILES.brand),
     getJson(DATA_FILES.info),
-    getJson(DATA_FILES.portfolio)
+    getJson(DATA_FILES.caseStudies),
+    getJson(DATA_FILES.urlItems),
+    getJson(DATA_FILES.iframeItems),
+    getJson(DATA_FILES.legacyPortfolio)
   ]);
 
-  const keys = ['title', 'brand', 'info', 'portfolio'];
+  const keys = ['title', 'brand', 'info', 'caseStudies', 'urlItems', 'iframeItems', 'legacyPortfolio'];
   results.forEach((result, index) => {
     if (result.status === 'rejected') {
       console.error(`Failed to load ${DATA_FILES[keys[index]]}:`, result.reason);
@@ -688,8 +694,18 @@ async function boot() {
   renderTitle();
   renderBrand();
 
-  if (results[3].status === 'fulfilled' && Array.isArray(results[3].value)) {
-    portfolio = results[3].value.slice().sort((a, b) => (a.sort_order ?? 999) - (b.sort_order ?? 999));
+  const typedArrays = results.slice(3, 6).map(r => r.status === 'fulfilled' && Array.isArray(r.value) ? r.value : []);
+  const legacy = results[6].status === 'fulfilled' && Array.isArray(results[6].value) ? results[6].value : [];
+  portfolio = [
+    ...typedArrays[0].map(item => ({ ...item, item_type: 'case_study' })),
+    ...typedArrays[1].map(item => ({ ...item, item_type: 'url' })),
+    ...typedArrays[2].map(item => ({ ...item, item_type: 'iframe' })),
+    ...legacy
+  ]
+    .filter((item, index, all) => item && all.findIndex(other => other.slug === item.slug) === index)
+    .sort((a, b) => (a.sort_order ?? 999) - (b.sort_order ?? 999));
+
+  if (results.slice(3, 7).some(r => r.status === 'fulfilled')) {
     renderInfo();
     renderFilters();
     renderProjects();
@@ -699,7 +715,7 @@ async function boot() {
     $('countLabel').textContent = '0 projects';
     const error = document.createElement('div');
     error.className = 'error';
-    error.textContent = 'Unable to load portfolio data. Check data/portfolio.json.';
+    error.textContent = 'Unable to load project data. Check data/case_studies.json, data/url_items.json and data/iframe_items.json.';
     $('grid').replaceChildren(error);
   }
 }
