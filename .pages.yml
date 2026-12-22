@@ -27,7 +27,10 @@ content:
     type: file
     path: data/case_studies.json
     format: json
-    list: true
+    list:
+      collapsible:
+        collapsed: true
+        summary: '{title}'
     fields:
     - &id001
       name: slug
@@ -363,7 +366,10 @@ content:
     type: file
     path: data/url_items.json
     format: json
-    list: true
+    list:
+      collapsible:
+        collapsed: true
+        summary: '{title}'
     fields:
     - *id001
     - *id002
@@ -383,7 +389,10 @@ content:
     type: file
     path: data/iframe_items.json
     format: json
-    list: true
+    list:
+      collapsible:
+        collapsed: true
+        summary: '{title}'
     fields:
     - *id001
     - *id002
