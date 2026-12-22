@@ -590,7 +590,12 @@ function renderSections(sections = []) {
   ordered.forEach(block => {
     const type = block.type || block._block || 'text';
     const section = document.createElement('section');
-    section.className = `case-section case-section-${type}`;
+    // Embed sizing belongs to the iframe wrapper, not the whole section,
+    // so an optional heading can sit above the video without being clipped.
+    section.className = type === 'embed'
+      ? 'case-section case-section-embed-section'
+      : `case-section case-section-${type}`;
+    let embedHasTitle = false;
     const inner = document.createElement('div');
     inner.className = 'case-section-inner';
     section.append(inner);
@@ -617,10 +622,27 @@ function renderSections(sections = []) {
     } else if (type === 'embed') {
       const embedConfig = parseEmbedInput(block.embed_url || '');
       if (!embedConfig) return;
-      const frame = createSafeIframe(embedConfig, block.embed_title || 'Embedded project');
-      inner.className += ' case-section-embed';
-      if (embedConfig.aspectRatio) inner.style.aspectRatio = embedConfig.aspectRatio;
-      inner.append(frame);
+
+      const embedTitle = String(block.embed_title || '').trim();
+      embedHasTitle = Boolean(embedTitle);
+      if (embedHasTitle) {
+        const heading = document.createElement('h2');
+        heading.className = 'case-section-embed-title';
+        heading.textContent = embedTitle;
+        heading.style.fontSize = '18px';
+        heading.style.fontWeight = '600';
+        heading.style.lineHeight = '1.35';
+        heading.style.letterSpacing = '-0.2px';
+        heading.style.margin = '0 0 12px';
+        inner.append(heading);
+      }
+
+      const frameWrap = document.createElement('div');
+      frameWrap.className = 'case-section-embed';
+      if (embedConfig.aspectRatio) frameWrap.style.aspectRatio = embedConfig.aspectRatio;
+      const frame = createSafeIframe(embedConfig, embedTitle || 'Embedded project');
+      frameWrap.append(frame);
+      inner.append(frameWrap);
     } else if (type === 'spacer') {
       section.style.height = `${numberInRange(block.height, 10, 1200, 80)}px`;
       section.style.padding = '0';
@@ -638,6 +660,12 @@ function renderSections(sections = []) {
     }
 
     applySectionLayout(section, block, type === 'text' ? 85 : 100);
+    // Untitled embeds remain flush against adjacent embeds. A titled embed
+    // gets breathing room above and below its heading + player group.
+    if (type === 'embed' && embedHasTitle) {
+      section.style.marginTop = '20px';
+      section.style.marginBottom = '20px';
+    }
     root.append(section);
   });
   root.hidden = !root.children.length;
