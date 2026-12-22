@@ -118,9 +118,9 @@ content:
         label: Behance project URL
         type: string
       - name: behance_embed_url
-        label: Behance embed URL (iframe src)
-        type: string
-        description: 'Paste only the iframe src URL, not the entire iframe HTML.'
+        label: Behance embed code or URL
+        type: text
+        description: 'Paste the complete iframe code copied from Behance, or paste only its src URL. The site safely extracts and validates the Behance project embed URL.'
       - name: published
         label: Published on portfolio
         type: boolean

@@ -81,9 +81,38 @@ function makePlaceholder(root){const d=document.createElement('div');d.className
 function renderProjects(){const items=visibleProjects();$('countLabel').textContent=`${items.length} projects`;const root=$('grid');root.replaceChildren();if(!items.length){const e=document.createElement('div');e.className='empty';e.textContent=projects.length?'No published projects in this category yet.':'No projects have been published yet.';root.append(e);return;}
   for(const p of items){const card=document.createElement('article');card.className='project';card.tabIndex=0;card.setAttribute('role','link');const thumb=document.createElement('div');thumb.className='thumb';const src=assetUrl(p.thumbnail);if(src){const img=document.createElement('img');img.src=src;img.alt=p.title;img.loading='lazy';img.onerror=()=>{thumb.replaceChildren();makePlaceholder(thumb);};thumb.append(img);}else makePlaceholder(thumb);const title=document.createElement('div');title.className='ptitle';title.textContent=p.title;const meta=document.createElement('div');meta.className='pmeta';const c=document.createElement('span');c.textContent=p.category;const v=document.createElement('span');v.textContent=`▶ ${p.videos.length} videos`;meta.append(c,v);card.append(thumb,title,meta);card.addEventListener('click',()=>openProject(p.slug));card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openProject(p.slug);}});root.append(card);}}
 function addVideos(videos){const root=$('postVideos');root.replaceChildren();for(const v of videos||[]){const src=youtubeEmbedUrl(v);if(!src)continue;const wrap=document.createElement('div');wrap.className='video';const iframe=document.createElement('iframe');iframe.src=src;iframe.title='YouTube video';iframe.loading='lazy';iframe.referrerPolicy='strict-origin-when-cross-origin';iframe.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';iframe.allowFullscreen=true;wrap.append(iframe);root.append(wrap);}root.hidden=!root.children.length;}
-function addBehance(p){const root=$('behanceArea');root.replaceChildren();const embed=safeUrl(p.behance_embed_url);let isBehance=false;if(embed){try{const host=new URL(embed).hostname.toLowerCase();isBehance=host==='behance.net'||host.endsWith('.behance.net');}catch{}}
-  if(isBehance){const f=document.createElement('iframe');f.src=embed;f.title=`${p.title} — Behance embed`;f.loading='lazy';f.referrerPolicy='strict-origin-when-cross-origin';f.allowFullscreen=true;root.append(f);}
-  const direct=safeUrl(p.behance_url);if(direct){const actions=document.createElement('div');actions.className='behance-actions';const a=document.createElement('a');a.className='btn blue';a.href=direct;a.target='_blank';a.rel='noopener noreferrer';a.textContent='View full project on Behance ↗';actions.append(a);root.append(actions);}root.hidden=!root.children.length;
+function extractBehanceEmbedUrl(input){
+  if(!input||typeof input!=='string')return '';
+  let candidate=input.trim();
+  // Accept either the iframe src URL or the complete iframe snippet copied from Behance.
+  if(/<iframe\b/i.test(candidate)){
+    const match=candidate.match(/\bsrc\s*=\s*(['\"])(.*?)\1/i);
+    if(!match)return '';
+    candidate=match[2].replace(/&amp;/g,'&').trim();
+  }
+  const normalized=safeUrl(candidate);
+  if(!normalized)return '';
+  try{
+    const url=new URL(normalized);
+    const host=url.hostname.toLowerCase();
+    const isBehanceHost=host==='behance.net'||host==='www.behance.net';
+    const isProjectEmbed=/^\/embed\/project\/\d+\/?$/.test(url.pathname);
+    return isBehanceHost&&isProjectEmbed?url.href:'';
+  }catch{return ''; }
+}
+function addBehance(p){
+  const root=$('behanceArea');root.replaceChildren();
+  const embed=extractBehanceEmbedUrl(p.behance_embed_url);
+  if(embed){
+    const heading=document.createElement('div');heading.className='behance-heading';heading.textContent='Behance project preview';root.append(heading);
+    const wrap=document.createElement('div');wrap.className='behance-embed-wrap';
+    const frame=document.createElement('iframe');frame.src=embed;frame.title=`${p.title} — Behance preview`;frame.loading='lazy';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allow='clipboard-write *; fullscreen *';frame.allowFullscreen=true;
+    wrap.append(frame);root.append(wrap);
+    const note=document.createElement('p');note.className='behance-note';note.textContent='This is Behance’s embedded project preview card. Selecting the card may open the original Behance project in a new tab.';root.append(note);
+  }
+  const direct=safeUrl(p.behance_url);
+  if(direct){const actions=document.createElement('div');actions.className='behance-actions';const a=document.createElement('a');a.className='btn blue';a.href=direct;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Open full project on Behance ↗';actions.append(a);root.append(actions);}
+  root.hidden=!root.children.length;
 }
 function openProject(slug){const p=projects.find(x=>x.slug===slug&&x.published);if(!p)return;$('homeView').classList.remove('active');$('postView').classList.add('active');$('postCategory').textContent=p.category||'Other';$('postTitle').textContent=p.title;$('postDescription').textContent=p.description||'';$('postDescription').hidden=!p.description;const cover=assetUrl(p.thumbnail);$('postCover').src=cover;$('postCover').hidden=!cover;$('postBody').innerHTML=markdownToHtml(p.body||'');$('postBody').hidden=!p.body;addVideos(p.videos);addBehance(p);const hash=`#project/${encodeURIComponent(p.slug)}`;if(location.hash!==hash)history.pushState(null,'',hash);window.scrollTo(0,0);}
 function goHome(updateHash=true){$('postView').classList.remove('active');$('homeView').classList.add('active');if(updateHash&&location.hash)history.pushState(null,'',location.pathname+location.search);window.scrollTo(0,0);}
