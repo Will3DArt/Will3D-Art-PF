@@ -139,12 +139,12 @@ function isVideoEmbedHost(url) {
   try {
     const host = new URL(url).hostname.replace(/^www\./, '').toLowerCase();
     return (
-      host.includes('wistia.net') ||
-      host.includes('wistia.com') ||
-      host.includes('youtube.com') ||
-      host.includes('youtube-nocookie.com') ||
-      host.includes('youtu.be') ||
-      host.includes('vimeo.com')
+      host === 'wistia.net' || host.endsWith('.wistia.net') ||
+      host === 'wistia.com' || host.endsWith('.wistia.com') ||
+      host === 'youtube.com' || host.endsWith('.youtube.com') ||
+      host === 'youtube-nocookie.com' || host.endsWith('.youtube-nocookie.com') ||
+      host === 'youtu.be' ||
+      host === 'vimeo.com' || host.endsWith('.vimeo.com')
     );
   } catch {
     return false;
@@ -528,12 +528,20 @@ function createSafeIframe(config, fallbackTitle = 'Embedded content') {
   const frame = document.createElement('iframe');
   frame.src = config.src;
   frame.title = config.title || fallbackTitle;
-  frame.loading = 'lazy';
+  // Project detail embeds should load immediately when the detail page opens.
+  // Lazy loading can leave third-party players looking like a black, inactive box.
+  frame.loading = 'eager';
   frame.allow = config.allow || DEFAULT_IFRAME_ALLOW;
   frame.allowFullscreen = true;
   frame.referrerPolicy = 'strict-origin-when-cross-origin';
   if (config.scrolling) frame.setAttribute('scrolling', config.scrolling);
-  if (config.sandbox) frame.setAttribute('sandbox', config.sandbox);
+  // Wistia/YouTube/Vimeo players need their normal cross-origin storage, scripts,
+  // and media APIs. The source iframe's sandbox restrictions can block player
+  // initialization and produce a black, non-playing rectangle. Only retain a
+  // supplied sandbox for non-video embeds.
+  if (config.sandbox && !config.isVideo && !isVideoEmbedHost(config.src)) {
+    frame.setAttribute('sandbox', config.sandbox);
+  }
   return frame;
 }
 
@@ -644,7 +652,9 @@ function renderVideos(videos = []) {
     wrap.className = 'video';
     const frame = document.createElement('iframe');
     frame.src = src;
-    frame.loading = 'lazy';
+    // Project detail embeds should load immediately when the detail page opens.
+  // Lazy loading can leave third-party players looking like a black, inactive box.
+  frame.loading = 'eager';
     frame.allowFullscreen = true;
     frame.allow = 'autoplay; encrypted-media; picture-in-picture';
     wrap.append(frame);
