@@ -2,13 +2,32 @@ media:
   input: assets/uploads
   output: assets/uploads
 content:
-  - name: profile
-    label: Profile information
+  - name: title
+    label: Website Title & SEO
     type: file
-    path: data/profile.json
+    path: data/title.json
     format: json
     fields:
-      - { name: site_title, label: Website title / Brand name, type: string }
+      - { name: page_title, label: Browser tab title, type: string, required: true }
+      - { name: meta_description, label: Meta description (SEO), type: text }
+      - { name: site_status, label: Header right label, type: string }
+      - { name: projects_heading, label: Projects section heading, type: string }
+      - { name: project_title_separator, label: Project title separator, type: string }
+  - name: brand
+    label: Brand Name & Footer
+    type: file
+    path: data/brand.json
+    format: json
+    fields:
+      - { name: brand_name, label: Brand name (header), type: string, required: true }
+      - { name: footer_name, label: Footer copyright name, type: string }
+      - { name: brand_logo, label: Brand logo image (optional), type: image }
+  - name: info
+    label: Profile Info
+    type: file
+    path: data/info.json
+    format: json
+    fields:
       - { name: name, label: Display name, type: string, required: true }
       - { name: role, label: Role / title, type: string }
       - { name: location, label: Location, type: string }
@@ -29,17 +48,17 @@ content:
         fields:
           - { name: label, label: Label, type: string }
           - { name: url, label: URL, type: string }
-  - name: projects
-    label: Portfolio projects
+  - name: portfolio
+    label: Portfolio Projects
     type: file
-    path: data/projects.json
+    path: data/portfolio.json
     format: json
     list: true
     fields:
       - { name: slug, label: URL slug, type: string, required: true }
       - { name: title, label: Project title, type: string, required: true }
       - { name: category, label: Category, type: string }
-      - { name: thumbnail, label: Gallery thumbnail, type: image }
+      - { name: thumbnail, label: Gallery thumbnail (808x632), type: image }
       - { name: description, label: Short description, type: text }
       - { name: body, label: Intro content (Markdown), type: text }
       - name: sections
