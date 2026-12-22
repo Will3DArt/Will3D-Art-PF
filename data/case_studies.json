@@ -3,15 +3,16 @@
     "slug": "gobyfish-rigging-thesister2024",
     "title": "Goby Fish - Rigging (Cam - The Sister 2024)",
     "category": "3D Rigging",
-    "thumbnail": "/assets/projects/gobyfish-rigging-thesister2024/thumbnail/gemini-generated-image-b987ddd3219b528f-2.png",
+    "thumbnail": "/assets/projects/gemini-generated-image-b987ddd3219b528f.png",
     "published": false,
     "sort_order": 100,
+    "cover_image": "/assets/projects/gemini-generated-image-b987ddd3219b528f.png",
     "show_thumbnail_as_cover": true,
     "music_autoplay": false,
     "music_loop": false,
     "sections": [
       {
-        "embed_url": "https://fast.wistia.net/embed/iframe/jasibbt2g0",
+        "embed_url": "<iframe src=\"https://fast.wistia.net/embed/iframe/iyonhmgqly?autoplay=1&amp;controlsVisibleOnLoad=false&amp;playbar=false&amp;playButton=false&amp;smallPlayButton=false&amp;volumeControl=false&amp;endVideoBehavior=loop&amp;web_component=true&amp;seo=false&amp;videoFoam=false\" allow=\"autoplay\" frameborder=\"0\" scrolling=\"no\" class=\"wistia_embed\" width=\"560px\" height=\"315px\" sandbox=\"allow-same-origin allow-scripts allow-pointer-lock allow-forms allow-popups allow-popups-to-escape-sandbox\"></iframe>",
         "width": "100",
         "alignment": "center",
         "type": "embed"
