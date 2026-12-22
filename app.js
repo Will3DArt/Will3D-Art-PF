@@ -47,7 +47,7 @@ function inlineMd(s) {
   return esc(s)
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/\*([^*]+)\*/g, '<em>$1</em>')
-    .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
 }
 
 function md(s) {
@@ -79,12 +79,72 @@ function yt(v) {
   }
 }
 
+function vimeo(v) {
+  try {
+    const u = new URL(v);
+    if (!/(^|\.)vimeo\.com$/i.test(u.hostname)) return '';
+    const id = u.pathname.split('/').filter(Boolean).find(part => /^\d+$/.test(part));
+    return id ? `https://player.vimeo.com/video/${id}` : '';
+  } catch {
+    return '';
+  }
+}
+
+function isDirectVideo(v) {
+  return /\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(String(v || ''));
+}
+
 function getPublishedProjects() {
   return portfolio.filter(p => p && p.published !== false);
 }
 
 function getHomeTitle() {
   return titleData.page_title || brandData.brand_name || infoData.name || 'Portfolio';
+}
+
+function projectType(p) {
+  if (p.item_type) return p.item_type;
+  // Backward compatibility for older Behance-only project entries.
+  if (p.behance_url || p.behance_embed_url) return 'link';
+  return 'case_study';
+}
+
+function projectLinkMode(p) {
+  if (p.link_mode) return p.link_mode;
+  return p.embed_url || p.behance_embed_url ? 'embed' : 'url';
+}
+
+function projectExternalUrl(p) {
+  return safeUrl(p.link_url || p.behance_url || p.url || '');
+}
+
+function platformLabel(p) {
+  if (p.platform_label || p.platform) return p.platform_label || p.platform;
+  const candidate = p.link_url || p.behance_url || p.embed_url || p.behance_embed_url || '';
+  try {
+    const host = new URL(candidate).hostname.replace(/^www\./, '').toLowerCase();
+    if (host.includes('behance.net')) return 'Behance';
+    if (host.includes('youtube.com') || host.includes('youtu.be')) return 'YouTube';
+    if (host.includes('vimeo.com')) return 'Vimeo';
+    if (host.includes('artstation.com')) return 'ArtStation';
+    if (host.includes('sketchfab.com')) return 'Sketchfab';
+    if (host.includes('instagram.com')) return 'Instagram';
+    if (host.includes('linkedin.com')) return 'LinkedIn';
+    return host.replace(/^m\./, '');
+  } catch {
+    return 'External Link';
+  }
+}
+
+function cssColor(value) {
+  const v = String(value || '').trim();
+  if (!v || !window.CSS || !CSS.supports('color', v)) return '';
+  return v;
+}
+
+function numberInRange(value, min, max, fallback = 0) {
+  const n = Number(value);
+  return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
 }
 
 function renderTitle() {
@@ -111,9 +171,7 @@ function renderBrand() {
     img.alt = label || 'Brand logo';
     brandEl.append(img);
   }
-  if (label) {
-    brandEl.append(document.createTextNode(label));
-  }
+  if (label) brandEl.append(document.createTextNode(label));
   $('footerName').textContent = b.footer_name || infoData.name || label;
 }
 
@@ -187,6 +245,66 @@ function renderFilters() {
   });
 }
 
+function createProjectCard(p) {
+  const kind = projectType(p);
+  const direct = kind === 'link' && projectLinkMode(p) !== 'embed';
+  const href = direct ? projectExternalUrl(p) : '';
+  const card = document.createElement(direct && href ? 'a' : 'article');
+  card.className = 'project';
+  if (direct && href) {
+    card.href = href;
+    card.target = '_blank';
+    card.rel = 'noopener noreferrer';
+    card.setAttribute('aria-label', `${p.title || 'Project'} — ${platformLabel(p)}`);
+  } else {
+    card.tabIndex = 0;
+    card.setAttribute('role', 'link');
+  }
+
+  const thumb = document.createElement('div');
+  thumb.className = 'thumb';
+  const src = asset(p.thumbnail);
+  if (src) {
+    const im = document.createElement('img');
+    im.src = src;
+    im.alt = p.title || '';
+    im.width = THUMB_WIDTH;
+    im.height = THUMB_HEIGHT;
+    im.loading = 'lazy';
+    thumb.append(im);
+  } else {
+    thumb.className += ' thumb-placeholder';
+    thumb.textContent = 'Project thumbnail';
+  }
+
+  if (kind === 'link') {
+    const badge = document.createElement('span');
+    badge.className = 'project-badge';
+    badge.textContent = platformLabel(p);
+    thumb.append(badge);
+  }
+
+  const title = document.createElement('div');
+  title.className = 'ptitle';
+  title.textContent = p.title || '';
+
+  const meta = document.createElement('div');
+  meta.className = 'pmeta';
+  meta.textContent = p.category || 'Other';
+
+  card.append(thumb, title, meta);
+  if (!direct || !href) {
+    card.onclick = () => openProject(p.slug);
+    card.onkeydown = e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openProject(p.slug);
+      }
+    };
+  }
+  return card;
+}
+
 function renderProjects() {
   const published = getPublishedProjects();
   const items = published.filter(p => activeFilter === 'All' || (p.category || 'Other') === activeFilter);
@@ -199,94 +317,138 @@ function renderProjects() {
     $('grid').append(empty);
     return;
   }
-  items.forEach(p => {
-    const card = document.createElement('article');
-    card.className = 'project';
-    card.tabIndex = 0;
-    card.setAttribute('role', 'link');
+  items.forEach(p => $('grid').append(createProjectCard(p)));
+}
 
-    const t = document.createElement('div');
-    t.className = 'thumb';
-    const src = asset(p.thumbnail);
-    if (src) {
-      const im = document.createElement('img');
-      im.src = src;
-      im.alt = p.title || '';
-      im.width = THUMB_WIDTH;
-      im.height = THUMB_HEIGHT;
-      im.loading = 'lazy';
-      t.append(im);
-    } else {
-      t.className += ' thumb-placeholder';
-      t.textContent = 'Project thumbnail';
-    }
+function applySectionLayout(section, block, defaultWidth = 100) {
+  const bg = cssColor(block.background_color);
+  if (bg) section.style.backgroundColor = bg;
+  section.style.paddingTop = `${numberInRange(block.padding_top, 0, 500, 0)}px`;
+  section.style.paddingBottom = `${numberInRange(block.padding_bottom, 0, 500, 0)}px`;
 
-    const title = document.createElement('div');
-    title.className = 'ptitle';
-    title.textContent = p.title || '';
+  const width = numberInRange(block.width, 20, 100, defaultWidth);
+  const align = ['left', 'center', 'right'].includes(block.alignment) ? block.alignment : 'center';
+  const inner = section.querySelector('.case-section-inner');
+  if (!inner) return;
+  inner.style.width = `${width}%`;
+  inner.style.marginLeft = align === 'right' ? 'auto' : align === 'center' ? 'auto' : '0';
+  inner.style.marginRight = align === 'left' ? 'auto' : align === 'center' ? 'auto' : '0';
+  const x = numberInRange(block.offset_x, -1500, 1500, 0);
+  const y = numberInRange(block.offset_y, -1500, 1500, 0);
+  if (x || y) inner.style.transform = `translate(${x}px, ${y}px)`;
+}
 
-    const meta = document.createElement('div');
-    meta.className = 'pmeta';
-    meta.textContent = p.category || 'Other';
+function videoEmbedUrl(value) {
+  return yt(value) || vimeo(value) || '';
+}
 
-    card.append(t, title, meta);
-    card.onclick = () => openProject(p.slug);
-    card.onkeydown = e => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        openProject(p.slug);
-      }
-    };
-    $('grid').append(card);
-  });
+function normalizedEmbedUrl(value) {
+  const url = safeUrl(value || '');
+  if (!url) return '';
+  return videoEmbedUrl(url) || url;
+}
+
+function renderVideoBlock(inner, block) {
+  const file = asset(block.video_file || block.video || '');
+  const url = safeUrl(block.video_url || '');
+  const directSource = file || (url && isDirectVideo(url) ? url : '');
+  if (directSource) {
+    const video = document.createElement('video');
+    video.className = 'case-study-video';
+    video.controls = block.controls !== false;
+    video.playsInline = true;
+    video.preload = 'metadata';
+    if (block.poster_image) video.poster = asset(block.poster_image);
+    const source = document.createElement('source');
+    source.src = directSource;
+    video.append(source);
+    inner.append(video);
+    return true;
+  }
+  const embedSrc = safeUrl(block.embed_url || '') || videoEmbedUrl(url);
+  if (!embedSrc) return false;
+  const frame = document.createElement('iframe');
+  frame.src = embedSrc;
+  frame.title = block.heading || 'Project video';
+  frame.loading = 'lazy';
+  frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+  frame.allowFullscreen = true;
+  inner.className += ' case-section-video';
+  inner.append(frame);
+  return true;
 }
 
 function renderSections(sections = []) {
   const root = $('caseStudySections');
   root.replaceChildren();
-  sections.forEach(s => {
-    const type = s.type || 'text';
-    const el = document.createElement('section');
-    el.className = 'case-section';
+  const ordered = sections.map((s, index) => ({ ...s, __index: index }))
+    .sort((a, b) => {
+      const ao = Number(a.order);
+      const bo = Number(b.order);
+      const ah = Number.isFinite(ao) && a.order !== '' && a.order != null;
+      const bh = Number.isFinite(bo) && b.order !== '' && b.order != null;
+      if (ah && bh) return ao - bo || a.__index - b.__index;
+      if (ah) return -1;
+      if (bh) return 1;
+      return a.__index - b.__index;
+    });
+
+  ordered.forEach(block => {
+    const type = block.type || block._block || 'text';
+    const section = document.createElement('section');
+    section.className = `case-section case-section-${type}`;
+    const inner = document.createElement('div');
+    inner.className = 'case-section-inner';
+    section.append(inner);
+
     if (type === 'image') {
-      const src = asset(s.image);
+      const src = asset(block.image);
       if (!src) return;
-      const fig = document.createElement('figure');
+      const figure = document.createElement('figure');
       const im = document.createElement('img');
       im.src = src;
-      im.alt = s.alt || s.caption || '';
+      im.alt = block.alt || block.caption || '';
       im.loading = 'lazy';
-      fig.append(im);
-      if (s.caption) {
+      im.decoding = 'async';
+      if (block.image_fit === 'cover') im.className = 'image-cover';
+      figure.append(im);
+      if (block.caption) {
         const cap = document.createElement('figcaption');
-        cap.textContent = s.caption;
-        fig.append(cap);
+        cap.textContent = block.caption;
+        figure.append(cap);
       }
-      el.append(fig);
+      inner.append(figure);
     } else if (type === 'video') {
-      const src = yt(s.video_url || '');
+      if (!renderVideoBlock(inner, block)) return;
+    } else if (type === 'embed') {
+      const src = normalizedEmbedUrl(block.embed_url || '');
       if (!src) return;
-      const wrap = document.createElement('div');
-      wrap.className = 'case-section-video';
-      const f = document.createElement('iframe');
-      f.src = src;
-      f.loading = 'lazy';
-      f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-      f.allowFullscreen = true;
-      wrap.append(f);
-      el.append(wrap);
+      const frame = document.createElement('iframe');
+      frame.src = src;
+      frame.title = block.embed_title || 'Embedded project';
+      frame.loading = 'lazy';
+      frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      frame.allowFullscreen = true;
+      inner.className += ' case-section-embed';
+      inner.append(frame);
+    } else if (type === 'spacer') {
+      section.style.height = `${numberInRange(block.height, 10, 1200, 80)}px`;
+      section.style.padding = '0';
     } else {
-      el.className += ' case-section-text';
-      if (s.heading) {
-        const h = document.createElement('h2');
-        h.textContent = s.heading;
-        el.append(h);
+      inner.className += ' case-section-text';
+      if (block.heading) {
+        const heading = document.createElement('h2');
+        heading.textContent = block.heading;
+        inner.append(heading);
       }
-      const p = document.createElement('p');
-      p.textContent = s.text || '';
-      el.append(p);
+      const content = document.createElement('div');
+      content.className = 'case-section-copy markdown-content';
+      content.innerHTML = md(block.text || block.body || '');
+      inner.append(content);
     }
-    root.append(el);
+
+    applySectionLayout(section, block, type === 'text' ? 85 : 100);
+    root.append(section);
   });
   root.hidden = !root.children.length;
 }
@@ -295,55 +457,161 @@ function renderVideos(videos = []) {
   const root = $('postVideos');
   root.replaceChildren();
   videos.forEach(v => {
-    const src = yt(v);
+    const src = yt(v) || vimeo(v);
     if (!src) return;
     const wrap = document.createElement('div');
     wrap.className = 'video';
-    const f = document.createElement('iframe');
-    f.src = src;
-    f.loading = 'lazy';
-    f.allowFullscreen = true;
-    f.allow = 'autoplay; encrypted-media; picture-in-picture';
-    wrap.append(f);
+    const frame = document.createElement('iframe');
+    frame.src = src;
+    frame.loading = 'lazy';
+    frame.allowFullscreen = true;
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture';
+    wrap.append(frame);
     root.append(wrap);
   });
   root.hidden = !root.children.length;
 }
 
+function renderMusic(project) {
+  const root = $('postMusic');
+  root.replaceChildren();
+  const src = asset(project.music_file || project.music_url || '');
+  if (!src) {
+    root.hidden = true;
+    return;
+  }
+  root.hidden = false;
+  root.className = 'post-music';
+  const audio = document.createElement('audio');
+  audio.controls = true;
+  audio.preload = 'metadata';
+  audio.loop = project.music_loop === true;
+  audio.autoplay = project.music_autoplay === true;
+  const source = document.createElement('source');
+  source.src = src;
+  audio.append(source);
+  root.append(audio);
+  if (project.music_autoplay === true) {
+    const note = document.createElement('div');
+    note.className = 'music-note';
+    note.textContent = 'Autoplay có thể bị trình duyệt chặn. Nhấn Play nếu nhạc chưa tự phát.';
+    root.append(note);
+    // Explicit play attempt lets browsers start playback when their policy allows it.
+    audio.play().catch(() => {});
+  }
+}
+
+function renderExternalEmbed(project) {
+  const root = $('behanceArea');
+  root.replaceChildren();
+  const embed = normalizedEmbedUrl(project.embed_url || project.behance_embed_url || '') ||
+    videoEmbedUrl(project.link_url || project.behance_url || '');
+  const target = projectExternalUrl(project);
+
+  if (embed) {
+    root.className = 'external-embed-area';
+    const heading = document.createElement('div');
+    heading.className = 'external-embed-heading';
+    heading.textContent = `Embedded from ${platformLabel(project)}`;
+    const frameWrap = document.createElement('div');
+    frameWrap.className = 'external-embed-frame';
+    const frame = document.createElement('iframe');
+    frame.src = embed;
+    frame.title = `${project.title || 'Project'} — ${platformLabel(project)}`;
+    frame.loading = 'lazy';
+    frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    frame.allowFullscreen = true;
+    frameWrap.append(frame);
+    root.append(heading, frameWrap);
+  } else {
+    root.className = 'external-embed-area';
+    const note = document.createElement('p');
+    note.className = 'embed-fallback-note';
+    note.textContent = 'Nền tảng này không cung cấp nội dung nhúng hoặc URL nhúng chưa được thiết lập.';
+    root.append(note);
+  }
+
+  if (target) {
+    const actions = document.createElement('div');
+    actions.className = 'behance-actions';
+    const link = document.createElement('a');
+    link.className = 'btn blue';
+    link.href = target;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = `Open on ${platformLabel(project)} ↗`;
+    actions.append(link);
+    root.append(actions);
+  }
+  root.hidden = false;
+}
+
+function stopProjectMedia() {
+  const audio = $('postMusic')?.querySelector('audio');
+  if (audio) {
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.load();
+  }
+}
+
 function openProject(slug) {
-  const p = getPublishedProjects().find(x => x.slug === slug);
-  if (!p) return;
+  const project = getPublishedProjects().find(x => x.slug === slug);
+  if (!project) return;
+  stopProjectMedia();
+
+  const kind = projectType(project);
+  const isExternalEmbed = kind === 'link' && projectLinkMode(project) === 'embed';
   $('homeView').classList.remove('active');
   $('postView').classList.add('active');
-  $('postCategory').textContent = p.category || '';
-  $('postTitle').textContent = p.title || '';
-  $('postDescription').textContent = p.description || '';
-  $('postDescription').hidden = !p.description;
+  $('postView').classList.toggle('case-study-view', kind === 'case_study');
+  $('postView').classList.toggle('external-project-view', isExternalEmbed);
+  $('postView').style.backgroundColor = cssColor(project.background_color) || '#ffffff';
+  $('postCategory').textContent = project.category || '';
+  $('postTitle').textContent = project.title || '';
+  $('postDescription').textContent = project.description || '';
+  $('postDescription').hidden = !project.description;
 
-  const c = asset(p.thumbnail);
-  $('postCover').hidden = !c;
-  if (c) {
-    $('postCover').src = c;
-    $('postCover').alt = p.title || '';
+  const cover = asset(project.cover_image) || (project.show_thumbnail_as_cover === true ? asset(project.thumbnail) : '');
+  $('postCover').hidden = !cover || isExternalEmbed;
+  if (cover && !isExternalEmbed) {
+    $('postCover').src = cover;
+    $('postCover').alt = project.title || '';
     $('postCover').width = THUMB_WIDTH;
     $('postCover').height = THUMB_HEIGHT;
   }
 
-  $('postBody').innerHTML = md(p.body || '');
-  $('postBody').hidden = !p.body;
-  renderSections(p.sections || []);
-  renderVideos(p.videos || []);
+  if (isExternalEmbed) {
+    $('postBody').innerHTML = '';
+    $('postBody').hidden = true;
+    $('caseStudySections').replaceChildren();
+    $('caseStudySections').hidden = true;
+    $('postVideos').replaceChildren();
+    $('postVideos').hidden = true;
+    $('postMusic').replaceChildren();
+    $('postMusic').hidden = true;
+    renderExternalEmbed(project);
+  } else {
+    $('behanceArea').replaceChildren();
+    $('behanceArea').hidden = true;
+    $('postBody').innerHTML = md(project.body || '');
+    $('postBody').hidden = !project.body;
+    renderSections(project.sections || []);
+    renderVideos(project.videos || []);
+    renderMusic(project);
+  }
 
   const sep = titleData.project_title_separator ?? ' — ';
-  document.title = p.title ? `${p.title}${sep}${getHomeTitle()}` : getHomeTitle();
-
+  document.title = project.title ? `${project.title}${sep}${getHomeTitle()}` : getHomeTitle();
   const hash = '#project/' + encodeURIComponent(slug);
   if (location.hash !== hash) history.pushState(null, '', hash);
   scrollTo(0, 0);
 }
 
 function home(update = true) {
-  $('postView').classList.remove('active');
+  stopProjectMedia();
+  $('postView').classList.remove('active', 'case-study-view', 'external-project-view');
+  $('postView').style.backgroundColor = '';
   $('homeView').classList.add('active');
   document.title = getHomeTitle();
   if (update && location.hash) history.pushState(null, '', location.pathname + location.search);
@@ -351,26 +619,26 @@ function home(update = true) {
 }
 
 function route() {
-  const m = location.hash.match(/^#project\/(.+)$/);
-  if (!m) {
+  const match = location.hash.match(/^#project\/(.+)$/);
+  if (!match) {
     home(false);
     return;
   }
   let slug;
   try {
-    slug = decodeURIComponent(m[1]);
+    slug = decodeURIComponent(match[1]);
   } catch {
-    slug = m[1];
+    slug = match[1];
   }
   openProject(slug);
 }
 
 async function getJson(path) {
-  const u = new URL(path, document.baseURI);
-  u.searchParams.set('v', Date.now());
-  const r = await fetch(u, { cache: 'no-store' });
-  if (!r.ok) throw Error(path + ' ' + r.status);
-  return r.json();
+  const url = new URL(path, document.baseURI);
+  url.searchParams.set('v', Date.now());
+  const response = await fetch(url, { cache: 'no-store' });
+  if (!response.ok) throw Error(path + ' ' + response.status);
+  return response.json();
 }
 
 async function boot() {
@@ -384,9 +652,9 @@ async function boot() {
   ]);
 
   const keys = ['title', 'brand', 'info', 'portfolio'];
-  results.forEach((res, idx) => {
-    if (res.status === 'rejected') {
-      console.error(`Failed to load ${DATA_FILES[keys[idx]]}:`, res.reason);
+  results.forEach((result, index) => {
+    if (result.status === 'rejected') {
+      console.error(`Failed to load ${DATA_FILES[keys[index]]}:`, result.reason);
     }
   });
 
@@ -412,25 +680,25 @@ async function boot() {
   } else {
     renderInfo();
     $('countLabel').textContent = '0 projects';
-    const err = document.createElement('div');
-    err.className = 'error';
-    err.textContent = 'Unable to load portfolio data. Check data/portfolio.json.';
-    $('grid').replaceChildren(err);
+    const error = document.createElement('div');
+    error.className = 'error';
+    error.textContent = 'Unable to load portfolio data. Check data/portfolio.json.';
+    $('grid').replaceChildren(error);
   }
 }
 
-$('brandHome').onclick = e => {
-  e.preventDefault();
+$('brandHome').onclick = event => {
+  event.preventDefault();
   home();
 };
-$('backBtn').onclick = e => {
-  e.preventDefault();
+$('backBtn').onclick = event => {
+  event.preventDefault();
   home();
 };
-$('filters').onclick = e => {
-  const b = e.target.closest('[data-filter]');
-  if (!b) return;
-  activeFilter = b.dataset.filter;
+$('filters').onclick = event => {
+  const button = event.target.closest('[data-filter]');
+  if (!button) return;
+  activeFilter = button.dataset.filter;
   renderFilters();
   renderProjects();
 };
