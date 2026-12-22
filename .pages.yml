@@ -90,7 +90,8 @@ content:
         options:
           values:
             - { value: case_study, label: Case Study — view on this website }
-            - { value: link, label: Link / Embed — external platform }
+            - { value: url, label: Nhúng URL — open external website }
+            - { value: iframe, label: Nhúng Iframe — display embedded content }
       - name: platform
         label: Platform tag
         type: string
@@ -111,16 +112,8 @@ content:
         type: number
         default: 100
 
-      - name: link_mode
-        label: Link behavior (for Link / Embed item)
-        type: select
-        default: url
-        options:
-          values:
-            - { value: url, label: Open external URL in a new tab }
-            - { value: embed, label: Embed content inside this website }
-      - { name: link_url, label: Original project URL, type: string, description: 'URL opened by the Open on Platform button. For a direct-link item, this is also the card destination.' }
-      - { name: embed_url, label: Embed URL, type: string, description: 'Paste the platform-specific embed URL. Some sites block iframe embedding; use URL mode if the preview does not load.' }
+      - { name: link_url, label: Original project URL, type: string, description: 'URL của trang web bên ngoài. Dùng cho type Nhúng URL hoặc làm URL nguồn cho Iframe.' }
+      - { name: embed_url, label: Embed URL, type: string, description: 'URL iframe/embed dành cho type Nhúng Iframe. Nếu để trống, hệ thống thử dùng link_url.' }
 
       - name: background_color
         label: Case Study background color

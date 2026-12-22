@@ -103,6 +103,7 @@ function getHomeTitle() {
 }
 
 function projectType(p) {
+  if (p.item_type === 'link') return projectLinkMode(p) === 'embed' ? 'iframe' : 'url';
   if (p.item_type) return p.item_type;
   // Backward compatibility for older Behance-only project entries.
   if (p.behance_url || p.behance_embed_url) return 'link';
@@ -245,9 +246,25 @@ function renderFilters() {
   });
 }
 
+function remoteProjectThumbnail(p) {
+  const raw = p.link_url || p.embed_url || p.url || '';
+  const url = safeUrl(raw);
+  if (!url) return '';
+  try {
+    const u = new URL(url);
+    const host = u.hostname.replace(/^www\./, '').toLowerCase();
+    let id = '';
+    if (host === 'youtu.be') id = u.pathname.split('/').filter(Boolean)[0] || '';
+    if (host.includes('youtube.com')) id = u.searchParams.get('v') || u.pathname.match(/\/(?:embed|shorts)\/([^/?]+)/)?.[1] || '';
+    if (id) return `https://img.youtube.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`;
+    // Generic page preview fallback. The site may block third-party screenshot services.
+    return `https://image.thum.io/get/width/808/crop/632/noanimate/${encodeURIComponent(url)}`;
+  } catch { return ''; }
+}
+
 function createProjectCard(p) {
   const kind = projectType(p);
-  const direct = kind === 'link' && projectLinkMode(p) !== 'embed';
+  const direct = kind === 'url';
   const href = direct ? projectExternalUrl(p) : '';
   const card = document.createElement(direct && href ? 'a' : 'article');
   card.className = 'project';
@@ -263,7 +280,7 @@ function createProjectCard(p) {
 
   const thumb = document.createElement('div');
   thumb.className = 'thumb';
-  const src = asset(p.thumbnail);
+  const src = asset(p.thumbnail) || (kind === 'url' || kind === 'iframe' ? remoteProjectThumbnail(p) : '');
   if (src) {
     const im = document.createElement('img');
     im.src = src;
@@ -277,10 +294,10 @@ function createProjectCard(p) {
     thumb.textContent = 'Project thumbnail';
   }
 
-  if (kind === 'link') {
+  if (kind === 'url' || kind === 'iframe') {
     const badge = document.createElement('span');
     badge.className = 'project-badge';
-    badge.textContent = platformLabel(p);
+    badge.textContent = p.platform || platformLabel(p);
     thumb.append(badge);
   }
 
@@ -504,7 +521,7 @@ function renderMusic(project) {
 function renderExternalEmbed(project) {
   const root = $('behanceArea');
   root.replaceChildren();
-  const embed = normalizedEmbedUrl(project.embed_url || project.behance_embed_url || '') ||
+  const embed = normalizedEmbedUrl(project.embed_url || project.link_url || project.behance_embed_url || '') ||
     videoEmbedUrl(project.link_url || project.behance_url || '');
   const target = projectExternalUrl(project);
 
@@ -561,7 +578,7 @@ function openProject(slug) {
   stopProjectMedia();
 
   const kind = projectType(project);
-  const isExternalEmbed = kind === 'link' && projectLinkMode(project) === 'embed';
+  const isExternalEmbed = kind === 'iframe';
   $('homeView').classList.remove('active');
   $('postView').classList.add('active');
   $('postView').classList.toggle('case-study-view', kind === 'case_study');
