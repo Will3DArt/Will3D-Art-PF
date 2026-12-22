@@ -3,90 +3,16 @@
     "slug": "skidddd-2026",
     "title": "SKIDDDD – 2026",
     "category": "3D Art",
-    "thumbnail": "",
-    "description": "Project case study. Add your introduction and project details here.",
+    "thumbnail": "assets/uploads/SKIDDDD-Thumb.png",
+    "sections": [
+      {
+        "type": "image",
+        "caption": "Main visual / hero artwork"
+      }
+    ],
     "behance_url": "https://www.behance.net/gallery/220504395/SKIDDDD-2026",
     "behance_embed_url": "https://www.behance.net/embed/project/220504395?ilo0=1",
     "published": true,
-    "sort_order": 1,
-    "sections": [
-      {
-        "type": "text",
-        "heading": "Overview",
-        "text": "Write a short introduction to this project here."
-      },
-      {
-        "type": "image",
-        "image": "",
-        "caption": "Main visual / hero artwork"
-      },
-      {
-        "type": "text",
-        "heading": "Design Process",
-        "text": "Describe the creative direction, workflow and decisions behind the project."
-      },
-      {
-        "type": "image",
-        "image": "",
-        "caption": "Additional project visual"
-      }
-    ],
-    "videos": []
-  },
-  {
-    "slug": "thetan-arena-2021-2024",
-    "title": "Thetan Arena [2021–2024]",
-    "category": "Game Art",
-    "thumbnail": "",
-    "description": "",
-    "body": "",
-    "sections": [],
-    "videos": [],
-    "behance_url": "",
-    "behance_embed_url": "",
-    "published": true,
-    "sort_order": 10
-  },
-  {
-    "slug": "thetan-arena-2021-2023",
-    "title": "THETAN ARENA [2021–2023]",
-    "category": "Game Art",
-    "thumbnail": "",
-    "description": "",
-    "body": "",
-    "sections": [],
-    "videos": [],
-    "behance_url": "",
-    "behance_embed_url": "",
-    "published": true,
-    "sort_order": 20
-  },
-  {
-    "slug": "thetan-rivals-vfx-cosmetic",
-    "title": "Thetan Rivals [2023–2024] – VFX Ingame – Cosmetic",
-    "category": "VFX",
-    "thumbnail": "",
-    "description": "",
-    "body": "",
-    "sections": [],
-    "videos": [],
-    "behance_url": "",
-    "behance_embed_url": "",
-    "published": true,
-    "sort_order": 30
-  },
-  {
-    "slug": "thetan-world-visual-dev",
-    "title": "Thetan World [2022] – Visual Dev",
-    "category": "Visual Development",
-    "thumbnail": "",
-    "description": "",
-    "body": "",
-    "sections": [],
-    "videos": [],
-    "behance_url": "",
-    "behance_embed_url": "",
-    "published": true,
-    "sort_order": 40
+    "sort_order": 1
   }
 ]
