@@ -31,5 +31,16 @@
     "published": true,
     "sort_order": 100,
     "link_url": "https://www.behance.net/gallery/220236627/Thetan-Arena-2021-2024"
+  },
+  {
+    "slug": "thetan-world",
+    "title": "Thetan World (2022)",
+    "category": "3D Character Modeling",
+    "platform": "Behance",
+    "thumbnail": "/assets/projects/tw-thumb.png",
+    "description": "Softwares using: Maya, Unity3D, 3DCoat, Photoshop",
+    "published": true,
+    "sort_order": 100,
+    "link_url": "https://www.behance.net/gallery/209888019/Thetan-World-2022-Visual-Dev"
   }
 ]
