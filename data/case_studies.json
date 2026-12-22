@@ -1,1 +1,13 @@
-[]
+[
+  {
+    "slug": "skidddd-2026",
+    "title": "SKIDDDD – 2026",
+    "category": "3D Art",
+    "published": true,
+    "sort_order": 100,
+    "cover_image": "/assets/projects/skidddd-thumb-1.png",
+    "show_thumbnail_as_cover": true,
+    "music_autoplay": false,
+    "music_loop": false
+  }
+]
