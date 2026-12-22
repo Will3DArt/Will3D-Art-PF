@@ -1,7 +1,6 @@
 media:
   input: assets/uploads
   output: assets/uploads
-
 content:
   - name: profile
     label: Profile information
@@ -9,67 +8,27 @@ content:
     path: data/profile.json
     format: json
     fields:
-      - name: site_title
-        label: Website title / Brand name
-        type: string
-        description: 'Shown in the browser tab and in the website header. Example: Tung Nguyen Studio.'
-      - name: name
-        label: Display name
-        type: string
-        required: true
-      - name: role
-        label: Role / title
-        type: string
-      - name: location
-        label: Location
-        type: string
-      - name: availability
-        label: Availability status
-        type: string
-      - name: bio
-        label: Short biography
-        type: text
-      - name: avatar
-        label: Avatar image
-        type: image
-      - name: banner
-        label: Profile banner
-        type: image
-      - name: behance
-        label: My Behance profile URL
-        type: string
-      - name: email
-        label: Contact email
-        type: string
-      - name: appreciations
-        label: Appreciations count
-        type: string
-      - name: followers
-        label: Followers count
-        type: string
-      - name: following
-        label: Following count
-        type: string
-      - name: show_stats
-        label: Show profile statistics
-        type: boolean
+      - { name: site_title, label: Website title / Brand name, type: string }
+      - { name: name, label: Display name, type: string, required: true }
+      - { name: role, label: Role / title, type: string }
+      - { name: location, label: Location, type: string }
+      - { name: availability, label: Availability, type: string }
+      - { name: bio, label: Biography, type: text }
+      - { name: avatar, label: Avatar, type: image }
+      - { name: banner, label: Banner, type: image }
+      - { name: behance, label: My Behance URL, type: string }
+      - { name: email, label: Contact email, type: string }
+      - { name: appreciations, label: Appreciations, type: string }
+      - { name: followers, label: Followers, type: string }
+      - { name: following, label: Following, type: string }
+      - { name: show_stats, label: Show statistics, type: boolean }
       - name: social_links
-        label: Other profile links
+        label: Other social links
         type: object
-        list:
-          collapsible:
-            collapsed: true
-            summary: '{label}'
+        list: true
         fields:
-          - name: label
-            label: Link label
-            type: string
-            required: true
-          - name: url
-            label: URL
-            type: string
-            required: true
-
+          - { name: label, label: Label, type: string }
+          - { name: url, label: URL, type: string }
   - name: projects
     label: Portfolio projects
     type: file
@@ -77,56 +36,33 @@ content:
     format: json
     list: true
     fields:
-      - name: slug
-        label: Project URL slug
-        type: string
-        required: true
-        description: 'Unique lowercase ID for the project URL, e.g. thetan-arena-character-art.'
-        pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
-      - name: title
-        label: Project title
-        type: string
-        required: true
-      - name: category
-        label: Category
-        type: select
-        options:
-          values:
-            - Game Art
-            - 3D Art
-            - Character
-            - Environment
-            - VFX
-            - Visual Development
-            - Concept Art
-            - Other
-      - name: thumbnail
-        label: Project thumbnail
-        type: image
-      - name: description
-        label: Short description
-        type: text
-      - name: body
-        label: Article content
-        type: rich-text
+      - { name: slug, label: URL slug, type: string, required: true }
+      - { name: title, label: Project title, type: string, required: true }
+      - { name: category, label: Category, type: string }
+      - { name: thumbnail, label: Gallery thumbnail, type: image }
+      - { name: description, label: Short description, type: text }
+      - { name: body, label: Intro content (Markdown), type: text }
+      - name: sections
+        label: Case study sections (ordered)
+        type: object
+        list: true
+        fields:
+          - name: type
+            label: Section type
+            type: select
+            options:
+              values: [text, image, video]
+          - { name: heading, label: Heading (text section), type: string }
+          - { name: text, label: Text content, type: text }
+          - { name: image, label: Image (image section), type: image }
+          - { name: caption, label: Image caption, type: string }
+          - { name: alt, label: Image alt text, type: string }
+          - { name: video_url, label: YouTube URL (video section), type: string }
       - name: videos
-        label: YouTube videos
+        label: Additional YouTube videos
         type: string
         list: true
-        description: 'Add one YouTube URL per row.'
-      - name: behance_url
-        label: Behance project URL
-        type: string
-      - name: behance_embed_url
-        label: Behance embed code or URL
-        type: text
-        description: 'Paste the complete iframe code copied from Behance, or paste only its src URL. The site safely extracts and validates the Behance project embed URL.'
-      - name: published
-        label: Published on portfolio
-        type: boolean
-        default: true
-        description: 'False hides the project from the gallery; the JSON remains public in a public GitHub repository.'
-      - name: sort_order
-        label: Display order (smaller appears first)
-        type: number
-        default: 100
+      - { name: behance_url, label: Original Behance URL, type: string }
+      - { name: behance_embed_url, label: Behance preview embed URL, type: string }
+      - { name: published, label: Published, type: boolean, default: true }
+      - { name: sort_order, label: Display order, type: number, default: 100 }
