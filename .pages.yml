@@ -1,0 +1,128 @@
+media:
+  input: assets/uploads
+  output: assets/uploads
+
+content:
+  - name: profile
+    label: Profile information
+    type: file
+    path: data/profile.json
+    format: json
+    fields:
+      - name: name
+        label: Display name
+        type: string
+        required: true
+      - name: role
+        label: Role / title
+        type: string
+      - name: location
+        label: Location
+        type: string
+      - name: availability
+        label: Availability status
+        type: string
+      - name: bio
+        label: Short biography
+        type: text
+      - name: avatar
+        label: Avatar image
+        type: image
+      - name: banner
+        label: Profile banner
+        type: image
+      - name: behance
+        label: My Behance profile URL
+        type: string
+      - name: email
+        label: Contact email
+        type: string
+      - name: appreciations
+        label: Appreciations count
+        type: string
+      - name: followers
+        label: Followers count
+        type: string
+      - name: following
+        label: Following count
+        type: string
+      - name: show_stats
+        label: Show profile statistics
+        type: boolean
+      - name: social_links
+        label: Other profile links
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{label}'
+        fields:
+          - name: label
+            label: Link label
+            type: string
+            required: true
+          - name: url
+            label: URL
+            type: string
+            required: true
+
+  - name: projects
+    label: Portfolio projects
+    type: file
+    path: data/projects.json
+    format: json
+    list: true
+    fields:
+      - name: slug
+        label: Project URL slug
+        type: string
+        required: true
+        description: 'Unique lowercase ID for the project URL, for example: thetan-arena-character-art.'
+        pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
+      - name: title
+        label: Project title
+        type: string
+        required: true
+      - name: category
+        label: Category
+        type: select
+        options:
+          values:
+            - Game Art
+            - 3D Art
+            - Character
+            - Environment
+            - VFX
+            - Visual Development
+            - Concept Art
+            - Other
+      - name: thumbnail
+        label: Project thumbnail
+        type: image
+      - name: description
+        label: Short description
+        type: text
+      - name: body
+        label: Article content
+        type: rich-text
+      - name: videos
+        label: YouTube videos
+        type: string
+        list: true
+        description: 'Add one YouTube URL per row. Supports watch, youtu.be, Shorts and live URLs.'
+      - name: behance_url
+        label: Behance project URL
+        type: string
+      - name: behance_embed_url
+        label: Behance embed URL (iframe src)
+        type: string
+        description: 'Optional. Paste the iframe src URL from Behance Embed, not the full iframe HTML.'
+      - name: published
+        label: Published on portfolio
+        type: boolean
+        default: true
+        description: 'False hides the project from the gallery, but does not make its JSON data private in a public GitHub repository.'
+      - name: sort_order
+        label: Display order (smaller appears first)
+        type: number
+        default: 100

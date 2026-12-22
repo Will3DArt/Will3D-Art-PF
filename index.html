@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7f7f7">
+  <meta name="description" content="Tung Nguyen — 3D Artist, Game Artist and Visual Designer.">
+  <title>Tung Nguyen — Portfolio</title>
+  <style>
+    :root{--blue:#1769ff;--ink:#191919;--muted:#777;--line:#e8e8e8;--paper:#fff;--bg:#f7f7f7;--green:#278b58}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,Arial,sans-serif}a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}
+    .top{height:60px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 max(20px,calc((100% - 1240px)/2));position:sticky;top:0;z-index:5}.brand{font-size:15px;font-weight:850;letter-spacing:1.5px}.topright{margin-left:auto;color:#888;font-size:11px}
+    .page{max-width:1240px;margin:auto;padding:25px 22px 55px}.profile{background:#fff;border:1px solid var(--line);border-radius:5px;overflow:hidden}.banner{height:140px;background:linear-gradient(110deg,#171b22,#4c5664 55%,#b7bdc4);background-position:center;background-size:cover}.profilebody{padding:0 32px 24px;position:relative;text-align:center}.identity{display:flex;flex-direction:column;align-items:center;gap:9px;margin-top:-49px;position:relative}.avatar{height:100px;width:100px;border:5px solid #fff;border-radius:50%;background:linear-gradient(145deg,#dce7f8,#94a8ca);display:grid;place-items:center;font-size:34px;font-weight:800;color:#27416b;box-shadow:0 2px 10px #00000012;object-fit:cover}.profile-summary{display:flex;flex-direction:column;align-items:center}.name{font-size:29px;font-weight:780;letter-spacing:-.9px}.role{font-size:13px;color:#555;margin-top:7px}.location{font-size:12px;color:#777;margin-top:5px}.availability{margin-top:9px;color:var(--green);font-size:12px;font-weight:650}.availability:before{content:"";display:inline-block;width:7px;height:7px;background:#2ab36c;border-radius:50%;margin-right:7px}.bio{color:#666;line-height:1.65;max-width:700px;margin:16px auto 10px;white-space:pre-line}.profile-links{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0 19px}.profile-link{display:inline-flex;align-items:center;gap:7px;color:var(--blue);font-size:12px;font-weight:700;border:1px solid #dce6ff;background:#f7faff;border-radius:20px;padding:8px 14px}.profile-link:hover{background:#edf3ff}.stats{display:flex;justify-content:center;gap:34px;border-top:1px solid #eee;padding-top:16px;color:#888;font-size:11px}.stats b{display:block;color:#222;font-size:16px}
+    .toolbar{display:flex;align-items:center;justify-content:space-between;margin:25px 0 15px}.toolbar h2{font-size:18px;margin:0}.muted{color:#888;font-size:12px}.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.filter{border:1px solid #ddd;background:white;border-radius:18px;padding:7px 13px;font-size:12px;color:#555}.filter.active{background:#191919;color:#fff;border-color:#191919}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:27px 19px}.project{cursor:pointer;min-width:0;position:relative}.thumb{aspect-ratio:1.42;background:#e6e6e6;border-radius:3px;overflow:hidden}.thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}.project:hover img{transform:scale(1.04)}.thumb-placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#d9dee6,#edf0f5);color:#7d8796;font-size:13px;letter-spacing:.5px;text-transform:uppercase}.ptitle{font-weight:650;margin-top:10px;font-size:14px}.pmeta{color:#888;font-size:11px;margin-top:5px;display:flex;gap:14px}.empty{grid-column:1/-1;background:#fff;border:1px dashed #ddd;padding:45px;text-align:center;color:#777;border-radius:5px}
+    .view{display:none}.view.active{display:block}.posthead{background:#fff;padding:25px;border:1px solid var(--line);border-radius:5px;margin-top:20px}.back{color:var(--blue);font-weight:650;font-size:12px;cursor:pointer}.posthead h1{font-size:32px;letter-spacing:-1px;margin:14px 0 8px}.postdesc{color:#666;line-height:1.7;max-width:850px;white-space:pre-line}.postcover{width:100%;max-height:540px;object-fit:cover;border-radius:4px;margin-top:20px}.postbody{background:#fff;border:1px solid var(--line);border-top:0;padding:26px;line-height:1.7}.postbody:empty{display:none}.postbody h2,.postbody h3{line-height:1.25;margin:1.2em 0 .5em}.postbody p{margin:.6em 0}.postbody ul{padding-left:22px}.postbody a{color:var(--blue);text-decoration:underline}.video-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:25px}.video{aspect-ratio:16/9;background:#111;border-radius:5px;overflow:hidden}.video iframe{width:100%;height:100%;border:0}.behance-area{margin-top:24px}.behance-area iframe{display:block;width:100%;min-height:600px;border:0;background:white;border-radius:5px}.behance-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid #d9d9d9;background:#fff;border-radius:22px;padding:9px 16px;font-weight:650;font-size:12px}.btn.blue{background:var(--blue);color:#fff;border-color:var(--blue)}
+    .loading,.error{background:#fff;border:1px solid var(--line);border-radius:5px;padding:40px;text-align:center;color:#777}.error{color:#8b3232}.markdown-content blockquote{border-left:3px solid #ddd;padding-left:15px;color:#666;margin-left:0}.markdown-content pre{white-space:pre-wrap;background:#f5f5f5;padding:14px;border-radius:5px;overflow:auto}.markdown-content code{background:#f2f2f2;padding:2px 5px;border-radius:3px}
+    footer{text-align:center;color:#999;font-size:11px;padding:25px 10px 35px}
+    @media(max-width:760px){.page{padding:14px 12px 40px}.profilebody{padding:0 17px 18px}.identity{margin-top:-39px}.avatar{width:86px;height:86px;font-size:29px}.name{font-size:24px}.stats{justify-content:center;gap:20px;flex-wrap:wrap}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}.video-grid{grid-template-columns:1fr}.top{padding:0 13px}}
+    @media(max-width:480px){.grid{grid-template-columns:1fr}.thumb{aspect-ratio:1.5}.stats{gap:15px}.stats b{font-size:14px}.posthead h1{font-size:25px}.name{font-size:22px}.behance-area iframe{min-height:480px}}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#" id="brandHome">TUNG NGUYEN</a>
+    <div class="topright" id="siteStatus">Portfolio</div>
+  </header>
+
+  <main class="page">
+    <div id="homeView" class="view active">
+      <section class="profile" id="about">
+        <div class="banner" id="profileBanner"></div>
+        <div class="profilebody">
+          <div class="identity">
+            <img id="avatarImage" class="avatar" alt="Profile avatar" hidden>
+            <div id="avatarInitial" class="avatar">T</div>
+            <div class="profile-summary">
+              <div class="name" id="profileName">Tung Nguyen</div>
+              <div class="role" id="profileRole"></div>
+              <div class="location" id="profileLocation"></div>
+              <div class="availability" id="profileAvailability"></div>
+            </div>
+          </div>
+          <p class="bio" id="profileBio"></p>
+          <div class="profile-links" id="profileLinks"></div>
+          <div class="stats" id="profileStats">
+            <div><b id="statProjects">0</b>Projects</div>
+            <div><b id="statAppreciations">—</b>Appreciations</div>
+            <div><b id="statFollowers">—</b>Followers</div>
+            <div><b id="statFollowing">—</b>Following</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="projects">
+        <div class="toolbar"><h2>Projects</h2><span class="muted" id="countLabel">Loading…</span></div>
+        <div class="filters" id="filters"></div>
+        <div class="grid" id="grid"><div class="loading">Loading portfolio…</div></div>
+      </section>
+    </div>
+
+    <div id="postView" class="view">
+      <div class="posthead">
+        <a class="back" id="backBtn" href="#">← Back to projects</a>
+        <div class="muted" id="postCategory" style="margin-top:20px"></div>
+        <h1 id="postTitle"></h1>
+        <div class="postdesc" id="postDescription"></div>
+        <img id="postCover" class="postcover" alt="" hidden>
+      </div>
+      <article class="postbody markdown-content" id="postBody"></article>
+      <div class="video-grid" id="postVideos"></div>
+      <div class="behance-area" id="behanceArea"></div>
+    </div>
+  </main>
+
+  <footer>© <span id="year"></span> <span id="footerName">Tung Nguyen</span></footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
