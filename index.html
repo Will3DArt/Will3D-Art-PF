@@ -56,6 +56,15 @@
       padding-top:0!important;
       padding-bottom:0!important;
     }
+    /* Rounded corners for embedded media players in case-study pages. */
+    #caseStudySections .case-section-embed{
+      border-radius:12px!important;
+      overflow:hidden!important;
+      clip-path:inset(0 round 12px);
+    }
+    #caseStudySections .case-section-embed iframe{
+      border-radius:12px!important;
+    }
 
   </style>
 </head>
@@ -81,6 +90,6 @@
     <div id="postView" class="view"><div class="posthead"><a class="back" id="backBtn" href="#">← Back to projects</a><div class="muted" id="postCategory" style="margin-top:20px"></div><h1 id="postTitle"></h1><div class="postdesc" id="postDescription"></div><img id="postCover" class="postcover" alt="" hidden></div><div id="postMusic" class="post-music" hidden></div><article class="postbody markdown-content" id="postBody"></article><div class="case-study-sections" id="caseStudySections"></div><div class="video-grid" id="postVideos"></div><div class="behance-area" id="behanceArea" hidden></div></div>
   </main>
   <footer>© <span id="year"></span> <span id="footerName"></span></footer>
-  <script src="app.js?v=20261222-embed-title-refresh-02" defer></script>
+  <script src="app.js?v=20261222-embed-title-refresh-03" defer></script>
 </body>
 </html>
