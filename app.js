@@ -33,7 +33,11 @@ function safeUrl(v, relative = false) {
 }
 
 function asset(v) {
-  return safeUrl(v, true);
+  if (typeof v !== 'string' || !v.trim()) return '';
+  // Pages CMS stores media paths with a leading slash (e.g. /assets/projects/...).
+  // Resolve them relative to the site base so GitHub Pages project subpaths keep working.
+  const path = v.trim().replace(/^\/+/, '');
+  return safeUrl(path, true);
 }
 
 function esc(s = '') {
