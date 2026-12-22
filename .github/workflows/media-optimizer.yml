@@ -1,9 +1,11 @@
-name: Organize and optimize project media
+name: Sync project folders and optimize media
 
 on:
   push:
     paths:
-      - 'data/portfolio.json'
+      - 'data/case_studies.json'
+      - 'data/url_items.json'
+      - 'data/iframe_items.json'
       - 'assets/projects/**'
       - 'assets/uploads/**'
       - 'scripts/prepare-project-folders.mjs'
@@ -12,6 +14,10 @@ on:
 
 permissions:
   contents: write
+
+concurrency:
+  group: project-media-sync-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   organize-and-optimize:
@@ -30,19 +36,19 @@ jobs:
       - name: Install image optimizer
         run: npm install --no-save --no-package-lock sharp
 
-      - name: Create folders for every project
+      - name: Sync project media folders
         run: node scripts/prepare-project-folders.mjs
 
       - name: Compress newly uploaded images
         run: node scripts/optimize-images.mjs
 
-      - name: Commit generated folders and optimized images
+      - name: Commit folder changes and optimized images
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/projects assets/uploads
+          git add -A assets/projects assets/uploads
           if ! git diff --cached --quiet; then
-            git commit -m "chore: organize project media and optimize images"
+            git commit -m "chore: sync project media folders and optimize images"
             git push
           else
             echo "No generated media changes to commit."
