@@ -24,7 +24,7 @@
         "embed_title": "Goby Fish - Test With Animation",
         "embed_url": "<iframe src=\"https://fast.wistia.net/embed/iframe/ddtjod4zcj?autoplay=0&amp;controlsVisibleOnLoad=false&amp;playbar=false&amp;playButton=false&amp;smallPlayButton=false&amp;volumeControl=false&amp;endVideoBehavior=loop&amp;web_component=true&amp;seo=false&amp;videoFoam=false\" allow=\"autoplay\" frameborder=\"0\" scrolling=\"no\" class=\"wistia_embed\" width=\"560px\" height=\"315px\" sandbox=\"allow-same-origin allow-scripts allow-pointer-lock allow-forms allow-popups allow-popups-to-escape-sandbox\"></iframe>",
         "embed_autoplay": false,
-        "embed_muted": true,
+        "embed_muted": false,
         "width": "90",
         "alignment": "center",
         "type": "embed"
