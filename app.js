@@ -98,19 +98,8 @@ function md(s) {
 function yt(v) {
   try {
     const u = new URL(v);
-    const h = u.hostname.replace(/^www\./, '').toLowerCase();
-
-    // Only parse YouTube hosts. Wistia URLs also use the path /embed/iframe/ID;
-    // without this host check, "iframe" was incorrectly treated as a YouTube ID.
-    const isYouTubeHost =
-      h === 'youtu.be' ||
-      h === 'youtube.com' || h.endsWith('.youtube.com') ||
-      h === 'youtube-nocookie.com' || h.endsWith('.youtube-nocookie.com');
-    if (!isYouTubeHost) return '';
-
-    let id = h === 'youtu.be'
-      ? u.pathname.split('/').filter(Boolean)[0]
-      : u.searchParams.get('v');
+    const h = u.hostname.replace(/^www\./, '');
+    let id = h === 'youtu.be' ? u.pathname.split('/')[1] : u.searchParams.get('v');
     if (!id) {
       const a = u.pathname.split('/').filter(Boolean);
       if (['embed', 'shorts', 'live'].includes(a[0])) id = a[1];
@@ -356,6 +345,7 @@ function createProjectCard(p) {
   const href = direct ? projectExternalUrl(p) : '';
   const card = document.createElement(direct && href ? 'a' : 'article');
   card.className = 'project';
+  card.dataset.projectSlug = String(p.slug || '');
   if (direct && href) {
     card.href = href;
     card.target = '_blank';
@@ -528,21 +518,12 @@ function createSafeIframe(config, fallbackTitle = 'Embedded content') {
   const frame = document.createElement('iframe');
   frame.src = config.src;
   frame.title = config.title || fallbackTitle;
-  // Project detail embeds must initialize as soon as their page is opened.
-  // Lazy loading can leave a just-opened embed as an empty/black rectangle.
-  frame.loading = 'eager';
+  frame.loading = 'lazy';
   frame.allow = config.allow || DEFAULT_IFRAME_ALLOW;
-  // Wistia/YouTube/Vimeo need their own origin, scripts and media APIs. A
-  // sandbox copied from a third-party snippet can silently prevent playback.
-  if (config.isVideo || isVideoEmbedHost(config.src)) {
-    frame.allow = `${frame.allow}; fullscreen; autoplay; encrypted-media; picture-in-picture`;
-  } else if (config.sandbox) {
-    // Preserve a supplied sandbox only for non-video embeds.
-    frame.setAttribute('sandbox', config.sandbox);
-  }
   frame.allowFullscreen = true;
   frame.referrerPolicy = 'strict-origin-when-cross-origin';
   if (config.scrolling) frame.setAttribute('scrolling', config.scrolling);
+  if (config.sandbox) frame.setAttribute('sandbox', config.sandbox);
   return frame;
 }
 
@@ -572,6 +553,24 @@ function renderVideoBlock(inner, block) {
   return true;
 }
 
+function applyWistiaEmbedOptions(frame, block) {
+  try {
+    const url = new URL(frame.src);
+    const host = url.hostname.toLowerCase();
+    if (!/(^|\.)wistia\.(net|com)$/i.test(host) || !/\/embed\/iframe\//i.test(url.pathname)) return;
+
+    // Remove values copied from a Wistia embed URL so the CMS switches are authoritative.
+    url.searchParams.delete('autoPlay');
+    url.searchParams.delete('autoplay');
+    url.searchParams.delete('muted');
+    if (block.embed_autoplay === true) url.searchParams.set('autoPlay', 'true');
+    if (block.embed_muted === true) url.searchParams.set('muted', 'true');
+    frame.src = url.href;
+  } catch (_) {
+    // Ignore non-Wistia or malformed iframe URLs.
+  }
+}
+
 function renderSections(sections = []) {
   const root = $('caseStudySections');
   root.replaceChildren();
@@ -590,12 +589,7 @@ function renderSections(sections = []) {
   ordered.forEach(block => {
     const type = block.type || block._block || 'text';
     const section = document.createElement('section');
-    // Embed sizing belongs to the iframe wrapper, not the whole section,
-    // so an optional heading can sit above the video without being clipped.
-    section.className = type === 'embed'
-      ? 'case-section case-section-embed-section'
-      : `case-section case-section-${type}`;
-    let embedHasTitle = false;
+    section.className = `case-section case-section-${type}`;
     const inner = document.createElement('div');
     inner.className = 'case-section-inner';
     section.append(inner);
@@ -622,27 +616,11 @@ function renderSections(sections = []) {
     } else if (type === 'embed') {
       const embedConfig = parseEmbedInput(block.embed_url || '');
       if (!embedConfig) return;
-
-      const embedTitle = String(block.embed_title || '').trim();
-      embedHasTitle = Boolean(embedTitle);
-      if (embedHasTitle) {
-        const heading = document.createElement('h2');
-        heading.className = 'case-section-embed-title';
-        heading.textContent = embedTitle;
-        heading.style.fontSize = '18px';
-        heading.style.fontWeight = '600';
-        heading.style.lineHeight = '1.35';
-        heading.style.letterSpacing = '-0.2px';
-        heading.style.margin = '0 0 12px';
-        inner.append(heading);
-      }
-
-      const frameWrap = document.createElement('div');
-      frameWrap.className = 'case-section-embed';
-      if (embedConfig.aspectRatio) frameWrap.style.aspectRatio = embedConfig.aspectRatio;
-      const frame = createSafeIframe(embedConfig, embedTitle || 'Embedded project');
-      frameWrap.append(frame);
-      inner.append(frameWrap);
+      const frame = createSafeIframe(embedConfig, block.embed_title || 'Embedded project');
+      applyWistiaEmbedOptions(frame, block);
+      inner.className += ' case-section-embed';
+      if (embedConfig.aspectRatio) inner.style.aspectRatio = embedConfig.aspectRatio;
+      inner.append(frame);
     } else if (type === 'spacer') {
       section.style.height = `${numberInRange(block.height, 10, 1200, 80)}px`;
       section.style.padding = '0';
@@ -660,12 +638,6 @@ function renderSections(sections = []) {
     }
 
     applySectionLayout(section, block, type === 'text' ? 85 : 100);
-    // Untitled embeds remain flush against adjacent embeds. A titled embed
-    // gets breathing room above and below its heading + player group.
-    if (type === 'embed' && embedHasTitle) {
-      section.style.marginTop = '20px';
-      section.style.marginBottom = '20px';
-    }
     root.append(section);
   });
   root.hidden = !root.children.length;
