@@ -7,7 +7,7 @@
     "description": "3D Modeling: Diep Buu Sanh\n3D Rigging: Nguyen Anh Tung (Will)\n\nSoftwares using: Maya",
     "published": true,
     "sort_order": 100,
-    "show_thumbnail_as_cover": false,
+    "show_thumbnail_as_cover": true,
     "music_autoplay": false,
     "music_loop": false,
     "sections": [
