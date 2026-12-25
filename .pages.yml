@@ -17,6 +17,14 @@ media:
   - image
   rename: safe
   maxsize: 20MB
+- name: profile-documents
+  label: Profile Documents
+  input: assets/uploads/documents
+  output: /assets/uploads/documents
+  categories:
+  - document
+  rename: safe
+  maxsize: 20MB
 content:
 - name: projects
   label: Projects
@@ -47,6 +55,11 @@ content:
       name: category
       label: Category
       type: string
+    - &id011
+      name: specialization
+      label: Project Role / Specialization
+      type: string
+      description: Secondary project information separate from Category, e.g. 3D Rigging, 3D Modeling, Animation. Enter one or combine several roles.
     - &id004
       name: platform
       label: Platform tag
@@ -399,6 +412,7 @@ content:
     - *id001
     - *id002
     - *id003
+    - *id011
     - *id004
     - *id005
     - *id010
@@ -423,6 +437,7 @@ content:
     - *id001
     - *id002
     - *id003
+    - *id011
     - *id004
     - *id005
     - *id010
@@ -501,6 +516,16 @@ content:
     - name: role
       label: Role / title
       type: string
+    - name: cv_pdf
+      label: CV / Resume (PDF)
+      type: file
+      options:
+        media: profile-documents
+        categories:
+        - document
+        extensions:
+        - pdf
+        maxsize: 20MB
     - name: location
       label: Location
       type: string
