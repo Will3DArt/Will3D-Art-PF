@@ -64,6 +64,11 @@ content:
         - jpg
         - jpeg
         - webp
+    - &id010
+      name: wistia_thumbnail_url
+      label: Wistia Share Link (auto thumbnail)
+      type: string
+      description: Paste a public Wistia Share Link (/s/...) to use its Wistia thumbnail on the Portfolio card. The Share Link must be unlocked for anyone with the link.
     - &id006
       name: description
       label: Short description
@@ -208,6 +213,15 @@ content:
           label: 'Embed URL or <iframe> code'
           type: text
           description: 'Dán URL embed hoặc dán nguyên thẻ <iframe>...</iframe> (Wistia, YouTube, Vimeo...).'
+        - name: embed_autoplay
+          label: Autoplay video
+          type: boolean
+          default: false
+          description: Wistia, YouTube and Vimeo. Some browsers restrict autoplay with sound.
+        - name: embed_muted
+          label: Mute audio
+          type: boolean
+          default: false
         - name: poster_image
           label: Video poster image (optional)
           type: image
@@ -315,6 +329,15 @@ content:
           label: 'Embed URL or <iframe> code'
           type: text
           description: 'Dán URL embed hoặc dán nguyên thẻ <iframe>...</iframe> (Wistia, YouTube, Vimeo...).'
+        - name: embed_autoplay
+          label: Autoplay video
+          type: boolean
+          default: false
+          description: Automatically start playback. Autoplay with sound may be blocked by browsers.
+        - name: embed_muted
+          label: Mute audio
+          type: boolean
+          default: false
         - name: width
           label: Content width (%)
           type: select
@@ -378,6 +401,7 @@ content:
     - *id003
     - *id004
     - *id005
+    - *id010
     - *id006
     - *id007
     - *id008
@@ -401,6 +425,7 @@ content:
     - *id003
     - *id004
     - *id005
+    - *id010
     - *id006
     - *id007
     - *id008
