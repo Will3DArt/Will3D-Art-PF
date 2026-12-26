@@ -14,7 +14,7 @@
     "sections": [
       {
         "embed_title": "Review Rig IK/FK, Blendshapes",
-        "embed_url": "<iframe src=\"https://fast.wistia.net/embed/iframe/fgnqw0xnlr?autoplay=1&amp;controlsVisibleOnLoad=true&amp;playbar=false&amp;playButton=true&amp;smallPlayButton=false&amp;volumeControl=false&amp;endVideoBehavior=loop&amp;web_component=true&amp;seo=true&amp;videoFoam=false\" allow=\"autoplay\" frameborder=\"0\" scrolling=\"no\" class=\"wistia_embed\" width=\"560px\" height=\"315px\" sandbox=\"allow-same-origin allow-scripts allow-pointer-lock allow-forms allow-popups allow-popups-to-escape-sandbox\"></iframe>",
+        "embed_url": "<iframe src=\"https://fast.wistia.net/embed/iframe/fgnqw0xnlr?autoplay=1&amp;controlsVisibleOnLoad=true&amp;playbar=true&amp;playButton=true&amp;smallPlayButton=false&amp;volumeControl=false&amp;endVideoBehavior=loop&amp;web_component=true&amp;seo=true&amp;videoFoam=false\" allow=\"autoplay\" frameborder=\"0\" scrolling=\"no\" class=\"wistia_embed\" width=\"560px\" height=\"315px\" sandbox=\"allow-same-origin allow-scripts allow-pointer-lock allow-forms allow-popups allow-popups-to-escape-sandbox\"></iframe>",
         "embed_autoplay": false,
         "embed_muted": true,
         "width": "90",
@@ -23,7 +23,7 @@
       },
       {
         "embed_title": "Test Swimming Animation",
-        "embed_url": "<iframe src=\"https://fast.wistia.net/embed/iframe/ddtjod4zcj?autoplay=1&amp;controlsVisibleOnLoad=true&amp;playbar=false&amp;playButton=true&amp;smallPlayButton=false&amp;volumeControl=false&amp;endVideoBehavior=loop&amp;web_component=true&amp;seo=true&amp;videoFoam=false\" allow=\"autoplay\" frameborder=\"0\" scrolling=\"no\" class=\"wistia_embed\" width=\"560px\" height=\"315px\" sandbox=\"allow-same-origin allow-scripts allow-pointer-lock allow-forms allow-popups allow-popups-to-escape-sandbox\"></iframe>",
+        "embed_url": "<iframe src=\"https://fast.wistia.net/embed/iframe/ddtjod4zcj?autoplay=1&amp;controlsVisibleOnLoad=true&amp;playbar=true&amp;playButton=true&amp;smallPlayButton=false&amp;volumeControl=false&amp;endVideoBehavior=loop&amp;web_component=true&amp;seo=true&amp;videoFoam=false\" allow=\"autoplay\" frameborder=\"0\" scrolling=\"no\" class=\"wistia_embed\" width=\"560px\" height=\"315px\" sandbox=\"allow-same-origin allow-scripts allow-pointer-lock allow-forms allow-popups allow-popups-to-escape-sandbox\"></iframe>",
         "embed_autoplay": false,
         "embed_muted": true,
         "width": "90",
