@@ -3,7 +3,6 @@
     "slug": "gobyfish-rigging-thesister2024",
     "title": "Goby Fish - Rigging (Cám - The Sister 2024) ",
     "category": "3D Rigging",
-    "thumbnail": "/assets/projects/gobyfish-rigging-thesister2024/thumbnail/gemini-generated-image-b987ddd3219b528f.png",
     "wistia_thumbnail_url": "https://adtt3d.wistia.com/s/fkjbvee4mus5xgz",
     "description": "3D Modeling: Diep Buu Sanh\n3D Rigging: Nguyen Anh Tung (Will)\n\nSoftwares using: Maya",
     "published": true,
@@ -15,6 +14,8 @@
       {
         "embed_title": "Goby Fish - Build Rig",
         "embed_url": "<iframe src=\"https://fast.wistia.net/embed/iframe/ujwkr5r6no?autoplay=0&amp;controlsVisibleOnLoad=false&amp;playbar=false&amp;playButton=false&amp;smallPlayButton=true&amp;volumeControl=false&amp;endVideoBehavior=loop&amp;web_component=true&amp;seo=false&amp;videoFoam=false\" allow=\"autoplay\" frameborder=\"0\" scrolling=\"no\" class=\"wistia_embed\" width=\"560px\" height=\"315px\" sandbox=\"allow-same-origin allow-scripts allow-pointer-lock allow-forms allow-popups allow-popups-to-escape-sandbox\"></iframe>",
+        "embed_autoplay": false,
+        "embed_muted": false,
         "width": "90",
         "alignment": "center",
         "type": "embed"
@@ -22,6 +23,8 @@
       {
         "embed_title": "Goby Fish - Test With Animation",
         "embed_url": "<iframe src=\"https://fast.wistia.net/embed/iframe/ddtjod4zcj?autoplay=0&amp;controlsVisibleOnLoad=false&amp;playbar=false&amp;playButton=false&amp;smallPlayButton=true&amp;volumeControl=false&amp;endVideoBehavior=loop&amp;web_component=true&amp;seo=false&amp;videoFoam=false\" allow=\"autoplay\" frameborder=\"0\" scrolling=\"no\" class=\"wistia_embed\" width=\"560px\" height=\"315px\" sandbox=\"allow-same-origin allow-scripts allow-pointer-lock allow-forms allow-popups allow-popups-to-escape-sandbox\"></iframe>",
+        "embed_autoplay": false,
+        "embed_muted": false,
         "width": "90",
         "alignment": "center",
         "type": "embed"
